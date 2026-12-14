@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artifacts Library — Moksh Patel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Welcome to the Artifacts Library of Moksh Patel — standalone technical handbooks, guides, and visual artifacts.">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1d2330;--mute:#5d667a;--line:#e1e3ea;--acc:#1f6feb;--accbg:#e8f0fe}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f2a;--ink:#e6e9f0;--mute:#9aa3b5;--line:#2c3342;--acc:#6ea8ff;--accbg:#1c2a44}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:840px;margin:0 auto;padding:56px 20px 72px}
+.pill{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:500;margin-bottom:14px}
+h1{font-size:clamp(1.75rem,3.5vw,2.35rem);line-height:1.2;margin:0 0 12px}
+.lead{color:var(--mute);font-size:1.08rem;margin:0 0 36px;max-width:62ch}
+h2{font-size:1.15rem;margin:0 0 14px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;transition:border-color .15s ease,transform .15s ease}
+.card:hover{border-color:var(--acc);transform:translateY(-2px)}
+.card-title{font-weight:600;font-size:1.05rem;margin:0 0 6px;color:var(--ink)}
+.card-desc{font-size:.93rem;color:var(--mute);margin:0 0 12px}
+.card-path{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+  <span class="pill">Artifacts Library</span>
+  <h1>Welcome to the Artifacts Library of Moksh Patel</h1>
+  <p class="lead">A curated collection of standalone HTML handbooks, architecture notes, and technical reference guides.</p>
+
+  <h2>Available Artifacts</h2>
+  <div class="grid">
+    <a class="card" href="./rclone/">
+      <div class="card-title">Rclone Handbook: Postgres &rarr; Google Drive</div>
+      <p class="card-desc">Architecture, OAuth 2.0 flow, upload lifecycle, credential security, and Docker backup patterns.</p>
+      <span class="card-path">/rclone/</span>
+    </a>
+  </div>
+
+  <footer>Published by Moksh Patel</footer>
+</main>
+</body>
+</html>
