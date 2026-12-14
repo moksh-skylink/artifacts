@@ -13,9 +13,13 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5;overflow-x:auto;white-space:nowrap;padding:8px 12px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}
+.nav-links{overflow-x:auto;white-space:nowrap;min-width:0;flex:1}
 nav a{color:var(--mute);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:6px;display:inline-block}
 nav a:hover{background:var(--accbg);color:var(--acc)}
+.nav-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.export-btn{appearance:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:500 12.5px/1.2 inherit;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.export-btn:hover{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
 main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:2rem;line-height:1.2;margin:8px 0}
@@ -40,7 +44,13 @@ li{margin:4px 0}
 </head>
 <body>
 <nav>
+<div class="nav-links">
 <a href="#summary">Summary</a><a href="#what">What is rclone</a><a href="#arch">Architecture</a><a href="#auth">Auth &amp; OAuth</a><a href="#upload">Upload flow</a><a href="#config">Config &amp; secrets</a><a href="#cmds">Commands</a><a href="#project">Our project</a><a href="#prod">Production</a><a href="#cheat">Cheat sheet</a>
+</div>
+<div class="nav-actions" data-export-actions>
+<button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button>
+<button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
+</div>
 </nav>
 <main>
 <span class="pill">Handbook</span><span class="pill">RE CRM backups</span>
@@ -418,6 +428,165 @@ it.pre.style.display='';
 render();
 if(mq&&mq.addEventListener)mq.addEventListener('change',render);
 if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();
+(function(){
+function downloadFile(filename,content,mimeType){
+var blob=new Blob([content],{type:mimeType});
+var url=URL.createObjectURL(blob);
+var a=document.createElement('a');
+a.href=url;
+a.download=filename;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function inlineText(node){
+if(node.nodeType===3)return node.data.replace(/\s+/g,' ');
+if(node.nodeType!==1)return '';
+var tag=node.tagName.toLowerCase();
+if(tag==='br')return '  \n';
+if(tag==='code'){
+var code=node.textContent;
+var fence=code.indexOf('`')!==-1?'``':'`';
+return fence+(code.startsWith('`')||code.endsWith('`')?' '+code+' ':code)+fence;
+}
+var inner=Array.prototype.map.call(node.childNodes,inlineText).join('');
+if(tag==='b'||tag==='strong')return inner.trim()?'**'+inner.trim()+'**':'';
+if(tag==='i'||tag==='em')return inner.trim()?'*'+inner.trim()+'*':'';
+if(tag==='a')return '['+inner.trim()+']('+(node.getAttribute('href')||'')+')';
+return inner;
+}
+function tableToMd(table){
+var rows=Array.prototype.slice.call(table.querySelectorAll('tr'));
+if(!rows.length)return '';
+var out=[];
+rows.forEach(function(tr,idx){
+var cells=Array.prototype.map.call(tr.children,function(cell){
+return inlineText(cell).replace(/\s+/g,' ').trim().replace(/\|/g,'\\|');
+});
+out.push('| '+cells.join(' | ')+' |');
+if(idx===0){
+out.push('| '+cells.map(function(){return '---';}).join(' | ')+' |');
+}
+});
+return out.join('\n');
+}
+function listToMd(listEl,ordered){
+var lines=[];
+var num=1;
+Array.prototype.forEach.call(listEl.children,function(li){
+if(li.tagName.toLowerCase()!=='li')return;
+var prefix=ordered?(num++)+'. ':'- ';
+var parts=[];
+Array.prototype.forEach.call(li.childNodes,function(ch){
+if(ch.nodeType===1&&(ch.tagName.toLowerCase()==='ul'||ch.tagName.toLowerCase()==='ol')){
+var sub=listToMd(ch,ch.tagName.toLowerCase()==='ol').split('\n').map(function(l){return '  '+l;}).join('\n');
+parts.push('\n'+sub);
+}else{
+parts.push(inlineText(ch));
+}
+});
+lines.push(prefix+parts.join('').replace(/[ \t]+/g,' ').trim());
+});
+return lines.join('\n');
+}
+function blocksToMd(parent){
+var blocks=[];
+var inlineBuf=[];
+function flushInline(){
+if(!inlineBuf.length)return;
+var text=inlineBuf.map(inlineText).join('').replace(/ *\n */g,'\n').trim();
+inlineBuf=[];
+if(text)blocks.push(text);
+}
+var nodes=Array.prototype.slice.call(parent.childNodes);
+for(var i=0;i<nodes.length;i++){
+var node=nodes[i];
+if(node.nodeType!==1){
+if(node.nodeType===3)inlineBuf.push(node);
+continue;
+}
+var el=node;
+var tag=el.tagName.toLowerCase();
+if(el.classList.contains('mermaid-diagram'))continue;
+if(tag==='span'&&el.classList.contains('pill')){
+flushInline();
+var pills=[el.textContent.trim()];
+while(i+1<nodes.length){
+var next=nodes[i+1];
+if(next.nodeType===3&&!next.data.trim()){i++;continue;}
+if(next.nodeType===1&&next.tagName.toLowerCase()==='span'&&next.classList.contains('pill')){
+pills.push(next.textContent.trim());
+i++;
+continue;
+}
+break;
+}
+blocks.push(pills.map(function(p){return '`'+p+'`';}).join(' '));
+continue;
+}
+if(tag==='h1'||tag==='h2'||tag==='h3'){
+flushInline();
+var level=tag==='h1'?'#':tag==='h2'?'##':'###';
+blocks.push(level+' '+inlineText(el).trim());
+}else if(tag==='p'){
+flushInline();
+blocks.push(inlineText(el).trim());
+}else if(tag==='pre'){
+flushInline();
+if(el.classList.contains('mermaid')){
+blocks.push('```mermaid\n'+el.textContent.trim()+'\n```');
+}else{
+blocks.push('```\n'+el.textContent.replace(/\n+$/,'')+'\n```');
+}
+}else if(tag==='ul'||tag==='ol'){
+flushInline();
+blocks.push(listToMd(el,tag==='ol'));
+}else if(tag==='table'){
+flushInline();
+blocks.push(tableToMd(el));
+}else if(el.classList.contains('note')||el.classList.contains('warn')||el.classList.contains('ok')){
+flushInline();
+var quoteText=Array.prototype.map.call(el.childNodes,inlineText).join('').trim();
+blocks.push('> '+quoteText.replace(/\n/g,'\n> '));
+}else if(tag==='div'){
+flushInline();
+if(el.classList.contains('tw')&&el.querySelector('table')){
+blocks.push(tableToMd(el.querySelector('table')));
+}else{
+var nested=blocksToMd(el);
+if(nested)blocks.push(nested);
+}
+}else{
+inlineBuf.push(el);
+}
+}
+flushInline();
+return blocks.filter(Boolean).join('\n\n');
+}
+function exportMarkdown(){
+var main=document.querySelector('main');
+if(!main)return;
+var md=blocksToMd(main)+'\n';
+downloadFile('rclone-handbook.md',md,'text/markdown;charset=utf-8');
+}
+function exportHtml(){
+var clone=document.documentElement.cloneNode(true);
+Array.prototype.forEach.call(clone.querySelectorAll('[data-export-actions]'),function(el){el.parentNode.removeChild(el);});
+Array.prototype.forEach.call(clone.querySelectorAll('.mermaid-diagram'),function(el){el.parentNode.removeChild(el);});
+Array.prototype.forEach.call(clone.querySelectorAll('pre.mermaid'),function(el){
+el.removeAttribute('data-claude-mermaid-claimed');
+el.style.removeProperty('display');
+if(!el.getAttribute('style'))el.removeAttribute('style');
+});
+var html='<!DOCTYPE html>\n'+clone.outerHTML;
+downloadFile('rclone-handbook.html',html,'text/html;charset=utf-8');
+}
+var mdBtn=document.getElementById('export-md');
+var htmlBtn=document.getElementById('export-html');
+if(mdBtn)mdBtn.addEventListener('click',exportMarkdown);
+if(htmlBtn)htmlBtn.addEventListener('click',exportHtml);
 })();</script>
 <!--claude-mermaid-runtime-end-->
 </body>
