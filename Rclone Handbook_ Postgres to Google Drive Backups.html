@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rclone Handbook: Postgres to Google Drive Backups</title>
+<meta name="claude:search" content="A research guidebook and handbook explaining rclone: architecture, OAuth 2.0 with Google Drive, upload lifecycle, config security, commands, and a Docker Postgres backup design. Contains summary, detailed sections, Mermaid diagrams, checklists and a command cheat sheet. Also known as an rclone tutorial or backup runbook.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1d2330;--mute:#5d667a;--line:#e1e3ea;--acc:#1f6feb;--accbg:#e8f0fe;--warn:#b42318;--warnbg:#fdecea;--ok:#157347;--okbg:#e6f4ec;--code:#f1f3f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1a1f2a;--ink:#e6e9f0;--mute:#9aa3b5;--line:#2c3342;--acc:#6ea8ff;--accbg:#1c2a44;--warn:#ff8a80;--warnbg:#3a1d1d;--ok:#6fd49b;--okbg:#17301f;--code:#222938}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1a1f2a;--ink:#e6e9f0;--mute:#9aa3b5;--line:#2c3342;--acc:#6ea8ff;--accbg:#1c2a44;--warn:#ff8a80;--warnbg:#3a1d1d;--ok:#6fd49b;--okbg:#17301f;--code:#222938}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5;overflow-x:auto;white-space:nowrap;padding:8px 12px}
+nav a{color:var(--mute);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:6px;display:inline-block}
+nav a:hover{background:var(--accbg);color:var(--acc)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:2rem;line-height:1.2;margin:8px 0}
+h2{font-size:1.45rem;margin:2.4em 0 .4em;padding-top:.4em;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.6em 0 .3em}
+.lead{color:var(--mute);font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.note,.warn,.ok{border-radius:10px;padding:12px 16px;margin:14px 0;border-left:4px solid}
+.note{background:var(--accbg);border-color:var(--acc)}.warn{background:var(--warnbg);border-color:var(--warn)}.ok{background:var(--okbg);border-color:var(--ok)}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font:13.5px ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:14px;border-radius:10px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+pre code{padding:0;background:none}
+pre.mermaid{background:var(--card);border:1px solid var(--line);text-align:center;font-family:inherit}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pill{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12.5px;margin-right:4px}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<nav>
+<a href="#summary">Summary</a><a href="#what">What is rclone</a><a href="#arch">Architecture</a><a href="#auth">Auth &amp; OAuth</a><a href="#upload">Upload flow</a><a href="#config">Config &amp; secrets</a><a href="#cmds">Commands</a><a href="#project">Our project</a><a href="#prod">Production</a><a href="#cheat">Cheat sheet</a>
+</nav>
+<main>
+<span class="pill">Handbook</span><span class="pill">RE CRM backups</span>
+<h1>Rclone Handbook: Postgres → Google Drive</h1>
+<p class="lead">A knowledge-transfer guide: how rclone works internally, how it authenticates with Google, how data reaches Drive, and how to use it safely in our Docker backup setup.</p>
+
+<h2 id="summary">1. Summary (explain it in 2 minutes)</h2>
+<div class="card">
+<ul>
+<li><b>What:</b> rclone is a CLI, “rsync for cloud storage”. It runs, finishes and exits. It is not a storage server and keeps no copy of your files.</li>
+<li><b>Why:</b> one interface for 70+ providers. It already implements OAuth, resumable uploads, retries, rate-limit backoff and checksum verification.</li>
+<li><b>Auth:</b> you approve access once in a browser. Rclone receives a short-lived <i>access token</i> (about 1 hour) and a long-lived <i>refresh token</i>. It never sees your Google password.</li>
+<li><b>Transfer:</b> files are streamed in chunks over HTTPS (TLS). Rclone then verifies size and MD5 against what Google reports.</li>
+<li><b>Credentials:</b> stored in <code>rclone.conf</code>, in <b>plaintext</b> by default. Protect the file like a password.</li>
+<li><b>For us:</b> a backup step in <code>/opt/backup-system</code> uploads the dump, verifies it, then deletes the local copy. Nothing on Drive is ever deleted automatically.</li>
+</ul>
+</div>
+<div class="note"><b>One-liner:</b> rclone uses OAuth tokens to securely stream files to Drive over HTTPS, retrying on failure. Protect <code>rclone.conf</code>, limit the scope, and test restores.</div>
+
+<h2 id="what">2. What rclone is</h2>
+<p>It is primarily a <b>command-line tool</b>. Optional modes exist: <code>rclone mount</code> (FUSE filesystem), <code>rclone serve</code> (HTTP/WebDAV/SFTP), <code>rclone rcd</code> (remote-control daemon) and <code>librclone</code> (embeddable library).</p>
+<div class="grid">
+<div class="card"><b>Raw Drive API</b><br>You implement OAuth, token refresh, resumable sessions, retries, folder-ID lookup and checksum checks yourself. It is Drive-only.</div>
+<div class="card"><b>Rclone</b><br>All of that is built in. Your script says <code>rclone copy</code>, and moving to S3 later only changes the remote name.</div>
+</div>
+
+<h2 id="arch">3. Architecture</h2>
+<p>Each backend implements a common <code>Fs</code>/<code>Object</code> interface, so the sync engine never knows whether it is talking to Drive, S3 or local disk.</p>
+<div class="tw"><table>
+<tr><th>Component</th><th>Role</th></tr>
+<tr><td>Local filesystem</td><td>Source of backup files, read by the <code>local</code> backend</td></tr>
+<tr><td>Rclone process</td><td>Sync engine plus backends; short-lived</td></tr>
+<tr><td><code>rclone.conf</code></td><td>Named remotes: type, client ID/secret, token</td></tr>
+<tr><td><code>drive</code> backend</td><td>Translates list/put/delete into Drive API v3 calls</td></tr>
+<tr><td>Auth layer</td><td>Attaches the bearer token to every request and refreshes it</td></tr>
+<tr><td>Google Drive API</td><td>Authorizes, stores bytes, assigns file IDs, computes MD5</td></tr>
+</table></div>
+<h3>Diagram A: high-level architecture</h3>
+<pre class="mermaid">
+flowchart LR
+  subgraph Host["Server / Docker host"]
+    APP["App / DB"] --> FS["Local filesystem: backups"]
+    CONF["rclone.conf: client id, secret, token"]
+    subgraph R["Rclone process"]
+      ENG["Sync engine"] --> LB["local backend"]
+      ENG --> DB["drive backend"]
+      DB --> AUTH["OAuth2 layer"]
+    end
+    FS --> LB
+    CONF --> AUTH
+  end
+  AUTH -- "HTTPS/TLS + Bearer token" --> API["Google Drive API v3"]
+  AUTH -. "refresh token" .-> OA["Google OAuth endpoint"]
+  API --> ST[("Google storage, encrypted at rest")]
+</pre>
+<p><b>Flow:</b> the app writes a file; rclone starts and reads the config; the engine lists source and destination; the auth layer attaches a valid token; requests go over TLS; Google authorizes, stores and replies; rclone exits.</p>
+
+<h2 id="auth">4. Authentication &amp; security</h2>
+<div class="tw"><table>
+<tr><th>Concept</th><th>Meaning</th><th>In our setup</th></tr>
+<tr><td>Authentication</td><td>Proving who you are</td><td>One-time Google login in a browser</td></tr>
+<tr><td>Authorization</td><td>What the caller may do</td><td>The OAuth <b>scope</b></td></tr>
+<tr><td>Encryption in transit</td><td>Protecting data on the wire</td><td>TLS 1.2+ to Google</td></tr>
+<tr><td>Encryption at rest</td><td>Protecting stored data</td><td>Google’s disks; optionally rclone <code>crypt</code></td></tr>
+</table></div>
+<h3>Diagram B: OAuth 2.0 flow</h3>
+<pre class="mermaid">
+sequenceDiagram
+  participant U as You (browser)
+  participant R as Rclone
+  participant G as Google Accounts
+  participant T as Token endpoint
+  participant D as Drive API
+  R->>R: Start local server 127.0.0.1:53682
+  R->>U: Open consent URL (client_id, scope, offline)
+  U->>G: Log in and approve
+  G-->>U: Redirect with auth code
+  U->>R: Deliver code
+  R->>T: Exchange code + client_secret
+  T-->>R: access_token (1h) + refresh_token
+  R->>R: Save token to rclone.conf
+  loop every API call
+    R->>D: Bearer access_token
+    alt token expired
+      R->>T: refresh_token grant
+      T-->>R: new access_token
+      R->>R: Update token in rclone.conf
+    end
+  end
+</pre>
+<p><b>Flow:</b> the first six steps happen once. After that only the loop runs, and refreshing writes the new token back to <code>rclone.conf</code>, so the file must be writable.</p>
+<div class="note"><b>Headless server?</b> Run <code>rclone authorize "drive"</code> on your laptop and paste the resulting token JSON into the server’s config.</div>
+<h3>Scope choice</h3>
+<ul>
+<li><code>drive.file</code>: only files created by this rclone app. <b>Best for backups</b>, since a leaked token cannot read other documents.</li>
+<li><code>drive</code>: full account access. Avoid.</li>
+<li><code>drive.readonly</code>: restore-only hosts.</li>
+</ul>
+<div class="warn"><b>If the config or token leaks:</b> the attacker can call Drive as you, within the scope, with no password or MFA. Revoke at <code>myaccount.google.com/permissions</code>, rotate the client secret in Google Cloud Console, then re-authorize.</div>
+<div class="warn"><b>Two classic outages:</b> (1) an OAuth app left in “Testing” status gets refresh tokens that expire after 7 days, so publish to “In production”; (2) the shared default rclone client ID gets throttled, so create your own.</div>
+
+<h2 id="upload">5. Upload lifecycle</h2>
+<ol>
+<li><b>Identify local files:</b> walk the path, collecting name, size and modtime.</li>
+<li><b>Resolve destination:</b> Drive has no real paths, so each name is mapped to a folder ID. Missing folders are created.</li>
+<li><b>Compare:</b> size and modtime by default (<code>--checksum</code> for MD5). Identical files are skipped.</li>
+<li><b>Authenticate:</b> load the token and refresh if it is near expiry.</li>
+<li><b>Send:</b> files under <code>--drive-upload-cutoff</code> (8 MiB) go in one request. Larger files use a resumable session with chunks of <code>--drive-chunk-size</code> (8 MiB default).</li>
+<li><b>Verify:</b> Google returns size and <code>md5Checksum</code>; rclone compares them and treats a mismatch as a failure.</li>
+</ol>
+<h3>Diagram C: upload sequence</h3>
+<pre class="mermaid">
+sequenceDiagram
+  participant R as Rclone
+  participant L as Local FS
+  participant O as OAuth
+  participant D as Drive API
+  R->>L: List source (size, modtime)
+  R->>D: files.list, resolve folder IDs
+  D-->>R: Folder metadata
+  alt token expired
+    R->>O: refresh grant
+    O-->>R: new access token
+  end
+  alt small file
+    R->>D: single multipart POST
+  else large file
+    R->>D: initiate resumable session
+    D-->>R: session URI
+    loop each chunk
+      R->>L: read chunk
+      R->>D: PUT chunk + Content-Range
+      D-->>R: 308 resume incomplete
+    end
+  end
+  D-->>R: 200 file ID, size, md5
+  R->>R: verify size and MD5, exit code 0
+</pre>
+<h3>Failure handling</h3>
+<div class="tw"><table>
+<tr><th>Situation</th><th>What happens</th></tr>
+<tr><td>5xx, timeout, rate limit</td><td>Low-level retry with exponential backoff (<code>--low-level-retries</code>, default 10)</td></tr>
+<tr><td>File or run still fails</td><td>High-level retry (<code>--retries</code>, default 3)</td></tr>
+<tr><td>Rclone process killed mid-upload</td><td>Next run restarts that file from the beginning; no partial file appears</td></tr>
+<tr><td>Checksum mismatch</td><td>Counted as failure, retried</td></tr>
+<tr><td>Memory use</td><td>About chunk-size × <code>--transfers</code></td></tr>
+</table></div>
+<p><b>Who does what:</b> rclone handles chunking, retries, backoff, verification and path-to-ID mapping. Google handles authorization, file IDs, assembling chunks, MD5, quota, replication and encryption at rest.</p>
+
+<h2 id="config">6. Configuration &amp; credentials</h2>
+<p>Find the file with <code>rclone config file</code>. The Linux default is <code>~/.config/rclone/rclone.conf</code>; override it with <code>--config</code> or <code>RCLONE_CONFIG</code>.</p>
+<pre><code>[gdrive]
+type = drive
+client_id = &lt;your-id&gt;.apps.googleusercontent.com
+client_secret = &lt;your-client-secret&gt;
+scope = drive.file
+token = {"access_token":"ya29...","refresh_token":"1//0g...","expiry":"..."}
+root_folder_id = &lt;optional-folder-id&gt;</code></pre>
+<div class="tw"><table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>[gdrive]</code></td><td>Remote name used as <code>gdrive:path</code></td></tr>
+<tr><td><code>client_id/secret</code></td><td>Identify your OAuth <i>application</i>, not you</td></tr>
+<tr><td><code>scope</code></td><td>Authorization level</td></tr>
+<tr><td><code>token</code></td><td>Access and refresh tokens. <b>The sensitive part.</b></td></tr>
+<tr><td><code>root_folder_id</code></td><td>Pins the remote to one folder</td></tr>
+</table></div>
+<h3>Is it encrypted?</h3>
+<p><b>Not by default.</b> Config encryption (<code>rclone config encryption set</code>) protects a <i>stolen copy</i> of the file (leaked backup, git commit, image layer). It does <b>not</b> protect a compromised running host, because the password must be available at runtime.</p>
+<h3>Ways to supply the config in Docker/Linux</h3>
+<ul>
+<li><code>chmod 600</code>, owned by the user that runs the job.</li>
+<li>Mount from a protected volume or Docker secret. Secrets are read-only, but rclone writes refreshed tokens back, so use a writable volume or copy the secret to tmpfs at start.</li>
+<li>Environment variables (<code>RCLONE_CONFIG_GDRIVE_TOKEN=...</code>) work, but show up in <code>docker inspect</code> and process environments.</li>
+<li>Never bake the config into an image or commit it to git.</li>
+</ul>
+
+<h2 id="cmds">7. Commands</h2>
+<div class="tw"><table>
+<tr><th>Command</th><th>Behavior</th><th>Deletes?</th></tr>
+<tr><td><code>copy</code></td><td>Copies new/changed files, skips identical</td><td>Never</td></tr>
+<tr><td><code>sync</code></td><td>Makes destination identical to source</td><td><b>Yes, extras at destination</b></td></tr>
+<tr><td><code>move</code></td><td>Copy, then delete source after verified upload</td><td>Source</td></tr>
+<tr><td><code>copyto</code></td><td>Copy one file to an exact destination file name</td><td>Never</td></tr>
+<tr><td><code>delete</code></td><td>Removes files, leaves empty directories</td><td>Yes</td></tr>
+<tr><td><code>ls</code></td><td>Lists files recursively</td><td>No</td></tr>
+</table></div>
+<ul>
+<li>Drive is ID-based, so paths are an illusion built by walking names to IDs. Duplicate names in a folder are allowed (<code>rclone dedupe</code>).</li>
+<li>Deleted files go to Drive Trash and still count against quota until <code>rclone cleanup</code>.</li>
+<li><b>No local staging:</b> rclone streams chunks straight to Drive. You can even pipe: <code>pg_dump db | gzip | rclone rcat gdrive:backups/db.sql.gz</code>.</li>
+<li>Use <code>--dry-run</code> whenever you try a new command.</li>
+</ul>
+
+<h2 id="project">8. Applying it to our project</h2>
+<div class="card">
+<b>Known context</b>
+<ul>
+<li>Compose stack: <code>pgdb</code> (postgres:16, container <code>postgres_db</code>), <code>re_crm_backend</code>, <code>re_crm_frontend</code> on <code>app-network</code>.</li>
+<li>Backup script lives in <code>/opt/backup-system</code> (config in <code>config/backup.conf</code>); it dumps plain SQL into a <code>tar.gz</code> with a sha256 file.</li>
+<li><b>Decisions made:</b> mail sending removed; <b>no deletion of backups on Drive</b>; local copy deleted right after a <i>verified</i> upload; <code>RETENTION_DAYS</code> only cleans local leftovers.</li>
+</ul>
+</div>
+<h3>Diagram D: our backup architecture</h3>
+<pre class="mermaid">
+flowchart TB
+  subgraph Host["Docker host"]
+    subgraph Net["app-network"]
+      PG[("postgres_db")]
+      BE["re_crm_backend"]
+      FE["re_crm_frontend"]
+    end
+    subgraph BK["/opt/backup-system"]
+      DUMP["dump to tar.gz + sha256"] --> UP["rclone copy to Drive"]
+      UP --> CHK{"Upload verified?"}
+      CHK -- yes --> DEL["delete local copy"]
+      CHK -- no --> KEEP["keep local copy, log failure"]
+    end
+    PG -- "SQL" --> DUMP
+    SEC["rclone.conf chmod 600"] --> UP
+  end
+  UP -- "HTTPS/TLS" --> GD["Google Drive folder"]
+</pre>
+<p><b>Flow:</b></p>
+<ol>
+<li>The script dumps the database and writes the archive plus its sha256 file.</li>
+<li>Rclone reads the protected config and uploads the archive over TLS.</li>
+<li>If rclone exits with <code>0</code> (size and MD5 matched), the local copy is deleted.</li>
+<li>If it fails, the local copy stays so no backup is lost, and the failure is logged.</li>
+<li>Nothing on Drive is touched afterwards: retention on Drive is a manual decision.</li>
+</ol>
+<h3>Pattern for the script’s upload step</h3>
+<p>Illustrative only. Adapt names and variables to your script.</p>
+<pre><code>if rclone copy "$ARCHIVE" "gdrive:re-crm-backups" \
+     --checksum --retries 3 --low-level-retries 10 \
+     --log-file "$LOG_DIR/rclone.log" -v
+then
+  rm -f "$ARCHIVE"          # local copy only after rclone exits 0
+else
+  echo "Upload failed, keeping $ARCHIVE" &gt;&gt; "$LOG_DIR/backup.log"
+fi</code></pre>
+<div class="note">Because rclone verifies size and MD5 after upload, an exit code of <code>0</code> is a reasonable “verified” signal. For extra assurance, run <code>rclone check</code> against the folder before deleting.</div>
+<div class="warn"><b>Watch-outs for our setup:</b> never use <code>sync</code> here; with Drive deletions off, <code>copy</code> is the right verb. Without mail alerts, make sure failures surface some other way (log monitoring or a healthchecks.io ping) so a missed backup is noticed. If cron runs the script, confirm it uses the same user and <code>RCLONE_CONFIG</code> path as the one that authorized the remote.</div>
+
+<h2 id="prod">9. Production practices</h2>
+<div class="grid">
+<div class="card"><b>Credentials</b><ul><li>Scope <code>drive.file</code> + <code>root_folder_id</code></li><li>Dedicated Google account for backups</li><li>Own client ID, app “In production”</li></ul></div>
+<div class="card"><b>Reliability</b><ul><li>Check exit codes</li><li>Tune <code>--retries</code>, <code>--tpslimit</code>, <code>--bwlimit</code></li><li>Drive caps uploads at about 750 GB/day</li></ul></div>
+<div class="card"><b>Monitoring</b><ul><li><code>--log-file</code>, <code>-v</code>, <code>--stats 1m</code></li><li>Dead-man’s-switch ping</li><li>Periodic restore test</li></ul></div>
+<div class="card"><b>Retention</b><ul><li>Explicit: <code>rclone delete --min-age 30d</code>, then <code>cleanup</code></li><li>Never use <code>sync</code> for retention</li><li>Second copy on another provider</li></ul></div>
+</div>
+<p><b>Optional encryption before upload:</b> wrap the remote with a <code>crypt</code> remote for zero-knowledge storage. Back up its password separately; losing it makes the backups unrecoverable.</p>
+<h3>Common mistakes</h3>
+<div class="tw"><table>
+<tr><th>Mistake</th><th>Fix</th></tr>
+<tr><td>Full <code>drive</code> scope</td><td><code>drive.file</code> + <code>root_folder_id</code></td></tr>
+<tr><td>Config in image or git</td><td>Mount at runtime</td></tr>
+<tr><td>World-readable config</td><td><code>chmod 600</code></td></tr>
+<tr><td>OAuth app in Testing</td><td>Publish to production (tokens otherwise die after 7 days)</td></tr>
+<tr><td>Shared default client ID</td><td>Create your own</td></tr>
+<tr><td>Read-only config mount</td><td>Writable volume or tmpfs copy</td></tr>
+<tr><td>Missing <code>ca-certificates</code></td><td>Install; never use <code>--no-check-certificate</code></td></tr>
+<tr><td>Untested restores</td><td>Scheduled restore tests and <code>rclone check</code></td></tr>
+<tr><td>Trash fills quota</td><td><code>rclone cleanup</code></td></tr>
+</table></div>
+
+<h2 id="cheat">10. Cheat sheet</h2>
+<pre><code>rclone config                         # create/edit remotes
+rclone config file                    # where is rclone.conf?
+rclone authorize "drive"              # get a token on a machine with a browser
+rclone lsd gdrive:                    # list top-level folders (test connection)
+rclone ls gdrive:re-crm-backups       # list files
+rclone copy FILE gdrive:DIR --dry-run # preview an upload
+rclone copy FILE gdrive:DIR -v        # upload verbosely
+rclone check SRC gdrive:DIR --one-way # verify files exist remotely with matching hashes
+rclone delete gdrive:DIR --min-age 30d --dry-run   # preview retention (manual)
+rclone cleanup gdrive:                # empty Drive trash</code></pre>
+<h3>You should now be able to explain</h3>
+<ul>
+<li>What rclone is and how it differs from the raw Drive API.</li>
+<li>How OAuth tokens are obtained, used and refreshed.</li>
+<li>Where credentials live and how to protect them.</li>
+<li>How data reaches Drive, and how failures and retries behave.</li>
+<li>Why our design uses <code>copy</code>, a verified-upload gate, and no automatic Drive deletion.</li>
+</ul>
+</main>
+
+<!--claude-mermaid-runtime-begin:4550-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+if(typeof mermaid==='undefined')return;
+var atLoad=mermaid.startOnLoad;
+mermaid.startOnLoad=false;
+mermaid.registerExternalDiagrams([{id:'eventmodeling',detector:function(){return false;},loader:function(){return Promise.reject(new Error('not drawn'));}}]);
+try{mermaid.detectType('eventmodeling\ntf 01 evt A');}catch(e){if(e.name==='UnknownDiagramError'){mermaid.startOnLoad=atLoad;return;}}
+throw new Error('Mermaid guard is not in effect');
+})();
+(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function token(){
+try{return window.crypto.getRandomValues(new Uint32Array(4)).join('-');}
+catch(e){return Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}
+}
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var name='claude-mermaid-'+seq++;
+var id='claude-mermaid-'+token();
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg.split(id).join(name);
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+</body>
+</html>
