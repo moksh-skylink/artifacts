@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><title>ITR integration: investigation report</title>
+<meta name="claude:search" content="A spreadsheet-style report on connecting a CRM to income tax return data and filing. Tabs cover scope, providers, API cost, free options and risks.">
+<style>
+:root{--bg:#fff;--fg:#14231c;--line:#c9d5ce;--head:#e6f0ea;--acc:#146c43;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a15;--fg:#e4eee8;--line:#33463c;--head:#1c2d24;--acc:#6fd3a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a15;--fg:#e4eee8;--line:#33463c;--head:#1c2d24;--acc:#6fd3a0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:24px 16px}h1{margin:0 0 8px;font-size:1.7rem}h2{font-size:1.1rem}p{max-width:75ch}
+nav{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--acc);margin-top:20px}
+nav[role="tablist"] button{font:inherit;background:var(--head);color:var(--fg);border:1px solid var(--line);border-bottom:0;padding:8px 14px;cursor:pointer}
+nav[role="tablist"] button[aria-selected=true]{background:var(--acc);color:var(--bg)}
+.doc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.doc-head h1{margin:0}
+.export-actions{display:flex;flex-wrap:wrap;gap:8px}
+.export-btn{font:500 .88rem/1.2 inherit;background:var(--head);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.export-btn:hover{border-color:var(--acc);color:var(--acc)}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th,.n{background:var(--head)}.n{width:28px;text-align:center}
+input{font:inherit;width:8em;margin-right:16px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:4px}a{color:var(--acc)}input{font:inherit;width:8em;margin-right:16px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:4px}a{color:var(--acc)}</style><main><div class="doc-head"><h1>ITR integration: investigation report</h1><div class="export-actions" data-export-actions><button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button><button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button></div></div><p>Ways to connect our CRM to income tax return (ITR) data and filing, with API costs and risks. Researched 22 December 2026. Cost figures are illustrative floors, not quotes.</p><nav role="tablist"><button role="tab" data-i="0">Summary</button><button role="tab" data-i="1">Scope</button><button role="tab" data-i="2">Providers</button><button role="tab" data-i="3">API cost</button><button role="tab" data-i="4">Free options</button><button role="tab" data-i="5">Risks</button><button role="tab" data-i="6">Open items</button><button role="tab" data-i="7">Sources</button></nav><section><h2>Key findings</h2><div class="w"><table><tr><th class="n"></th><th>Topic</th><th>Finding</th></tr><tr><td class="n">1</td><td>Two routes</td><td>Register as an e-Return Intermediary (ERI) and call the department’s APIs, or buy APIs from a vendor</td></tr><tr><td class="n">2</td><td>Client consent</td><td>Needed for every client; adding a client uses an OTP</td></tr><tr><td class="n">3</td><td>Cost</td><td>No per-call fee found for direct ERI access. Vendor filing price is not published</td></tr><tr><td class="n">4</td><td>Suggested start</td><td>Read data through a vendor trial; check ERI eligibility before building filing</td></tr></table></div><p></p></section><section><h2>API operations</h2><div class="w"><table><tr><th class="n"></th><th>Operation</th><th>Direct ERI</th><th>Vendor</th><th>Client consent</th></tr><tr><td class="n">1</td><td>ERI login and session</td><td>Yes</td><td>Handled or wrapped</td><td>ERI’s own credentials</td></tr><tr><td class="n">2</td><td>Add or register client</td><td>Yes</td><td>Varies</td><td>OTP</td></tr><tr><td class="n">3</td><td>Prefill data</td><td>Yes</td><td>Confirm</td><td>Yes</td></tr><tr><td class="n">4</td><td>Validate and submit ITR</td><td>Yes</td><td>Confirm</td><td>Yes</td></tr><tr><td class="n">5</td><td>E-verify return</td><td>Yes</td><td>Confirm</td><td>OTP</td></tr><tr><td class="n">6</td><td>ITR-V acknowledgement</td><td>Confirm</td><td>Sandbox</td><td>Yes</td></tr><tr><td class="n">7</td><td>Download past ITR</td><td>Confirm</td><td>Deepvue, IDSPay</td><td>Yes</td></tr><tr><td class="n">8</td><td>26AS / Form 168</td><td>Confirm</td><td>Deepvue, IDSPay (26AS)</td><td>Yes</td></tr><tr><td class="n">9</td><td>AIS</td><td>Confirm</td><td>Deepvue</td><td>Yes</td></tr></table></div><p>“Confirm” means we did not verify this operation in the pages read.</p></section><section><h2>Providers and links</h2><div class="w"><table><tr><th class="n"></th><th>Provider</th><th>What it offers</th><th>Price</th><th>Provider page</th><th>Pricing or registration page</th></tr><tr><td class="n">1</td><td>Income Tax Department (direct)</td><td>ERI APIs</td><td>Registration fee ₹4,000 reported by ClearTax; confirm</td><td><a href="https://www.incometax.gov.in/iec/foportal/api-specifications">Open</a></td><td><a href="https://www.incometax.gov.in/iec/foportal/help/eri/registration">Open</a></td></tr><tr><td class="n">2</td><td>Sandbox.co.in</td><td>ERI-based APIs, ITR-V, tax calculation</td><td>Plans ₹899 / ₹8,399 / ₹16,699 plus wallet charges; confirm period and quota</td><td><a href="https://docs.sandbox.co.in/income-tax-api/compliance-apis/eri-api/itr-v">Open</a></td><td><a href="https://sandbox.co.in/pricing">Open</a></td></tr><tr><td class="n">3</td><td>Deepvue</td><td>ITR, 26AS, AIS download and parsing</td><td>From ₹2 per check (general rate, not ITR-specific)</td><td><a href="https://docs.deepvue.ai/reference/itr/introduction">Open</a></td><td><a href="https://deepvue.ai/pricing/">Open</a></td></tr><tr><td class="n">4</td><td>IDSPay</td><td>ITR and 26AS download</td><td>Pay per use; no rate seen</td><td><a href="https://idspay.in/itr-file-download-api">Open</a></td><td>Not found</td></tr></table></div><p></p></section><section><h2>Cost per client per year (incl. 18% GST)</h2><div class="w"><table><tr><th class="n"></th><th>Scope</th><th>Calls assumed</th><th>1 client</th><th>50 clients</th><th>100 clients</th><th>500 clients</th></tr><tr><td class="n">1</td><td>Read: ITR, 26AS, AIS</td><td>3</td><td>₹7.08</td><td>₹354</td><td>₹708</td><td>₹3,540</td></tr><tr><td class="n">2</td><td>Full yearly cycle through a vendor</td><td>10</td><td>₹23.60</td><td>₹1,180</td><td>₹2,360</td><td>₹11,800</td></tr></table></div><p>Uses Deepvue’s general “from ₹2” rate, so real ITR calls may cost much more. Deepvue lists no filing APIs, so the full row is only a budgeting floor. Ten calls assumed: add client, OTP, prefill, 26AS, AIS, validate, submit, e-verify, status, acknowledgement. Plan fees are not included.</p></section><section><h2>Free tiers</h2><div class="w"><table><tr><th class="n"></th><th>Option</th><th>What is free</th><th>Limit</th></tr><tr><td class="n">1</td><td>Income tax portal</td><td>Manual filing and statements</td><td>Not an API</td></tr><tr><td class="n">2</td><td>Sandbox.co.in</td><td>14-day trial (reported by gstinapi.in)</td><td>Testing only</td></tr><tr><td class="n">3</td><td>Deepvue</td><td>Trial with real data</td><td>Size not published</td></tr></table></div><p></p></section><section><h2>API and connection risks</h2><div class="w"><table><tr><th class="n"></th><th>Risk</th><th>Mitigation</th><th>Level</th></tr><tr><td class="n">1</td><td>ERI approval is refused or slow; needs eligibility, a digital signature and a security audit certificate</td><td>Check eligibility first; use an existing ERI meanwhile</td><td>High</td></tr><tr><td class="n">2</td><td>A vendor logs in with the client’s portal password, or scrapes the portal</td><td>Ask for the access method in writing; accept only consent-based, permitted access</td><td>High</td></tr><tr><td class="n">3</td><td>OTP goes to the client’s phone and they do not respond</td><td>Schedule with the client, allow resend</td><td>High</td></tr><tr><td class="n">4</td><td>Portal slow near filing deadlines</td><td>Queue, retry, file early</td><td>High</td></tr><tr><td class="n">5</td><td>Retry after timeout causes duplicate or unknown filing</td><td>Check status before resubmitting</td><td>High</td></tr><tr><td class="n">6</td><td>Wrong return filed</td><td>Client and CA approval, audit log</td><td>High</td></tr><tr><td class="n">7</td><td>PAN and income data leak</td><td>Encrypt, restrict access, record consent, review DPDP duties</td><td>High</td></tr><tr><td class="n">8</td><td>Income-tax Act, 2025 changes forms and fields, e.g. 26AS to Form 168</td><td>Support both old and new years; test each filing season</td><td>High</td></tr><tr><td class="n">9</td><td>Vendor price change or shutdown</td><td>Keep a swappable provider layer</td><td>Medium</td></tr></table></div><p>Levels are our judgement.</p></section><section><h2>Still to verify</h2><div class="w"><table><tr><th class="n"></th><th>Item</th><th>Reason</th></tr><tr><td class="n">1</td><td>ERI eligibility, fee and current API version</td><td>Published specs found date from 2021</td></tr><tr><td class="n">2</td><td>Vendor quote for ITR calls and filing</td><td>No ITR-specific price found</td></tr><tr><td class="n">3</td><td>Which year Form 168 first applies</td><td>Sources disagree; most say tax year 2026-27</td></tr><tr><td class="n">4</td><td>How each vendor authenticates the taxpayer</td><td>Legal and security risk</td></tr></table></div><p></p></section><section><h2>Sources</h2><div class="w"><table><tr><th class="n"></th><th>Source</th><th>Link</th></tr><tr><td class="n">1</td><td>Add client API flow</td><td><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-11/API_AddClientFlow_v1.1.pdf">Open</a></td></tr><tr><td class="n">2</td><td>ERI API specification</td><td><a href="https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-11/ERI%20API%20Specification_v1.1.pdf">Open</a></td></tr><tr><td class="n">3</td><td>ERI eligibility and fee</td><td><a href="https://cleartax.in/s/e-return-intermediary-eri-income-tax">Open</a></td></tr><tr><td class="n">4</td><td>Form 168</td><td><a href="https://help.myitreturn.com/hc/en-us/articles/60665699481241-Form-26AS-replacement-Form-168">Open</a></td></tr><tr><td class="n">5</td><td>Trial list</td><td><a href="https://www.gstinapi.in/gst-verification-api-comparison">Open</a></td></tr></table></div><p></p></section></main><script>
+const M=[[1.4160000000000001, 25], [4.248, 60], [113.51599999999999, 105]];
+const b=[...document.querySelectorAll('nav[role="tablist"] button[role="tab"]')],s=[...document.querySelectorAll('section')];
+function show(i){s.forEach((x,k)=>x.hidden=k!=i);b.forEach((x,k)=>x.setAttribute('aria-selected',k==i))}
+b.forEach(x=>x.onclick=()=>show(x.dataset.i));show(0);
+function downloadFile(filename,content,mimeType){
+  const blob=new Blob([content],{type:mimeType});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function inlineText(node){
+  if(node.nodeType===3)return node.data.replace(/\s+/g,' ');
+  if(node.nodeType!==1)return '';
+  const tag=node.tagName.toLowerCase();
+  const inner=[...node.childNodes].map(inlineText).join('');
+  if(tag==='a')return '['+inner.trim()+']('+(node.getAttribute('href')||'')+')';
+  if(tag==='b'||tag==='strong')return inner.trim()?'**'+inner.trim()+'**':'';
+  if(tag==='i'||tag==='em')return inner.trim()?'*'+inner.trim()+'*':'';
+  if(tag==='code')return '`'+node.textContent+'`';
+  return inner;
+}
+function tableToMd(table){
+  const rows=[...table.querySelectorAll('tr')];
+  if(!rows.length)return '';
+  const out=[];
+  rows.forEach((tr,idx)=>{
+    const cells=[...tr.children].map(c=>inlineText(c).replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
+    out.push('| '+cells.join(' | ')+' |');
+    if(idx===0)out.push('| '+cells.map(()=>'---').join(' | ')+' |');
+  });
+  return out.join('\n');
+}
+function exportMarkdown(){
+  const main=document.querySelector('main');
+  if(!main)return;
+  const blocks=[];
+  const h1=main.querySelector('h1');
+  if(h1)blocks.push('# '+inlineText(h1).trim());
+  [...main.children].forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    if(tag==='p'&&el.textContent.trim())blocks.push(inlineText(el).trim());
+    if(tag==='section'){
+      [...el.children].forEach(child=>{
+        const ctag=child.tagName.toLowerCase();
+        if(ctag==='h2')blocks.push('## '+inlineText(child).trim());
+        else if(ctag==='p'&&child.textContent.trim())blocks.push(inlineText(child).trim());
+        else if(ctag==='div'&&child.querySelector('table'))blocks.push(tableToMd(child.querySelector('table')));
+        else if(ctag==='table')blocks.push(tableToMd(child));
+      });
+    }
+  });
+  downloadFile('itr-integration-report.md',blocks.join('\n\n')+'\n','text/markdown;charset=utf-8');
+}
+function exportHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[data-export-actions]').forEach(el=>el.remove());
+  clone.querySelectorAll('section').forEach(sec=>sec.removeAttribute('hidden'));
+  clone.querySelectorAll('nav[role="tablist"] button[role="tab"]').forEach(btn=>btn.removeAttribute('aria-selected'));
+  downloadFile('itr-integration-report.html','<!doctype html>\n'+clone.outerHTML,'text/html;charset=utf-8');
+}
+document.getElementById('export-md')?.addEventListener('click',exportMarkdown);
+document.getElementById('export-html')?.addEventListener('click',exportHtml);
+</script>
