@@ -1,0 +1,900 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>GST integration: investigation report</title>
+<meta name="claude:search"
+    content="A spreadsheet-style business brief on adding GST data features to a CRM. Tabs cover scope, providers, per-client and annual API cost, risks and sources.">
+<style>
+    :root {
+        --bg: #fff;
+        --fg: #14231c;
+        --line: #c9d5ce;
+        --head: #e6f0ea;
+        --acc: #146c43;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media(prefers-color-scheme:dark) {
+        :root:not([data-theme="light"]) {
+            --bg: #101a15;
+            --fg: #e4eee8;
+            --line: #33463c;
+            --head: #1c2d24;
+            --acc: #6fd3a0;
+            color-scheme: dark
+        }
+    }
+
+    :root[data-theme="dark"] {
+        --bg: #101a15;
+        --fg: #e4eee8;
+        --line: #33463c;
+        --head: #1c2d24;
+        --acc: #6fd3a0;
+        color-scheme: dark
+    }
+
+    html {
+        scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.5 "Segoe UI", system-ui, sans-serif
+    }
+
+    main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 24px 16px
+    }
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: 1.7rem
+    }
+
+    h2 {
+        font-size: 1.1rem
+    }
+
+    p {
+        max-width: 75ch
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        border-bottom: 2px solid var(--acc);
+        margin-top: 20px
+    }
+
+    nav[role="tablist"] button {
+        font: inherit;
+        background: var(--head);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        padding: 8px 14px;
+        cursor: pointer
+    }
+
+    nav[role="tablist"] button[aria-selected=true] {
+        background: var(--acc);
+        color: var(--bg)
+    }
+
+    .doc-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px
+    }
+
+    .doc-head h1 {
+        margin: 0
+    }
+
+    .export-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px
+    }
+
+    .export-btn {
+        font: 500 .88rem/1.2 inherit;
+        background: var(--head);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer
+    }
+
+    .export-btn:hover {
+        border-color: var(--acc);
+        color: var(--acc)
+    }
+
+    .w {
+        overflow-x: auto
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 480px
+    }
+
+    th,
+    td {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top
+    }
+
+    th,
+    .n {
+        background: var(--head)
+    }
+
+    .n {
+        width: 28px;
+        text-align: center
+    }
+
+    input {
+        font: inherit;
+        width: 8em;
+        margin-right: 16px;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        padding: 4px
+    }
+
+    a {
+        color: var(--acc)
+    }
+
+    input {
+        font: inherit;
+        width: 8em;
+        margin-right: 16px;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        padding: 4px
+    }
+
+    a {
+        color: var(--acc)
+    }
+</style>
+<main>
+    <div class="doc-head">
+        <h1>GST integration: investigation report</h1>
+        <div class="export-actions" data-export-actions>
+            <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button>
+            <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
+        </div>
+    </div>
+    <p>API providers, costs and risks for adding GST data to our CRM. Researched 22 December 2026. Public prices change,
+        so confirm in writing before purchase. Rupee figures are estimates built on the assumptions shown.</p>
+    <nav role="tablist"><button role="tab" data-i="0">Summary</button><button role="tab"
+            data-i="1">Scope</button><button role="tab" data-i="2">Providers</button><button role="tab" data-i="3">API
+            breakdown</button><button role="tab" data-i="4">Annual API cost</button><button role="tab"
+            data-i="5">Risks</button><button role="tab" data-i="6">Open items</button><button role="tab"
+            data-i="7">Sources</button></nav>
+    <section>
+        <h2>Key findings</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Topic</th>
+                    <th>Finding</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>Access</td>
+                    <td>Through a GSP or a vendor connected to one. Public data needs no client OTP; account data and
+                        filing do.</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>API cost per client per month</td>
+                    <td>About ₹1.42 public only, ₹4.25 with account data, ₹114 with filing</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>Annual GST API cost, 100 clients</td>
+                    <td>About ₹1,699 public only, ₹5,098 with account data, ₹136,219 with filing</td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>Main cost driver</td>
+                    <td>Filing API calls</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>Biggest unknown</td>
+                    <td>Direct GSP quotes for filing and account data</td>
+                </tr>
+            </table>
+        </div>
+        <p></p>
+    </section>
+    <section>
+        <h2>API operations</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Operation</th>
+                    <th>Client OTP</th>
+                    <th>Phase</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>GSTIN search, PAN to GSTIN, HSN/SAC</td>
+                    <td>No</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>Return filing status and history</td>
+                    <td>No</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>OTP request, token, refresh</td>
+                    <td>Yes</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>GSTR-2A, 2B, 4A, IMS actions</td>
+                    <td>Yes</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>Ledger balances, challan</td>
+                    <td>Yes</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td class="n">6</td>
+                    <td>Notices, orders, DRC-01B/01C</td>
+                    <td>Yes</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td class="n">7</td>
+                    <td>GSTR-1, 1A, 3B, 9, 9C save and file</td>
+                    <td>Yes</td>
+                    <td>3</td>
+                </tr>
+                <tr>
+                    <td class="n">8</td>
+                    <td>CMP-08, GSTR-4 to 8, ITC-03/04</td>
+                    <td>Yes</td>
+                    <td>3</td>
+                </tr>
+                <tr>
+                    <td class="n">9</td>
+                    <td>E-invoice and e-way bill</td>
+                    <td>Separate login</td>
+                    <td>Optional</td>
+                </tr>
+            </table>
+        </div>
+        <p></p>
+    </section>
+    <section>
+        <h2>Providers compared</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Provider</th>
+                    <th>Published price</th>
+                    <th>What we know</th>
+                    <th>Checked</th>
+                    <th>Provider page</th>
+                    <th>Pricing page</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>gstinapi.in</td>
+                    <td>₹0.40–0.80 per credit (₹0.30 on volume), plus GST</td>
+                    <td>Lookups 1 credit; 2B and e-invoice 3; offers GSTR-1/3B filing</td>
+                    <td>Own site</td>
+                    <td><a href="https://www.gstinapi.in/">Open</a></td>
+                    <td><a href="https://www.gstinapi.in/pricing">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>APIserver.in</td>
+                    <td>₹0.22 lookup, ₹1.00 return status, incl. GST</td>
+                    <td>Public checks; claims lowest price</td>
+                    <td>Own site</td>
+                    <td><a href="https://apiserver.in/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>GSTZen</td>
+                    <td>₹5 per call (practitioner plan) plus record transfer; validation ₹3,500/5,000 calls a year</td>
+                    <td>Returns, 2A, e-way bill</td>
+                    <td>Own site</td>
+                    <td><a href="https://gstzen.in/">Open</a></td>
+                    <td><a href="https://gstzen.in/a/pricing-for-tax-consultant.html">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>IndiaCos</td>
+                    <td>₹0.40 per call (its Postman page says ₹0.16; confirm)</td>
+                    <td>Company and GST checks</td>
+                    <td>Third-party blog, 3 Nov</td>
+                    <td><a href="https://indiacos.com/api/docs">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>WhiteBooks</td>
+                    <td>Quote</td>
+                    <td>GSP; broadest catalogue; Java SDK; free sandbox</td>
+                    <td>Own site</td>
+                    <td><a href="https://whitebooks.in/apis/gst">Open</a></td>
+                    <td><a href="https://whitebooks.in/about/pricing">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">6</td>
+                    <td>Sandbox.co.in</td>
+                    <td>Plans ₹899 / ₹8,399 / ₹16,699 plus per-call wallet charges</td>
+                    <td>Lookups, tracking, filing; period and quota unconfirmed</td>
+                    <td>Own site</td>
+                    <td><a href="https://sandbox.co.in/gst">Open</a></td>
+                    <td><a href="https://sandbox.co.in/pricing">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">7</td>
+                    <td>Appyflow</td>
+                    <td>₹0.50 per call below ₹1,000 recharge, ₹0.40 above; 50 free</td>
+                    <td>GSTIN lookup</td>
+                    <td>Own site</td>
+                    <td><a href="https://appyflow.in/verify-gst/">Open</a></td>
+                    <td><a href="https://appyflow.in/verify-gst/">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">8</td>
+                    <td>gstincheck.co.in</td>
+                    <td>₹0.80 (1,000 min), ₹0.60 (2,500 min); 20 free</td>
+                    <td>GSTIN lookup only</td>
+                    <td>Own site</td>
+                    <td><a href="https://gstincheck.co.in/index.html">Open</a></td>
+                    <td><a href="https://gstincheck.co.in/pricing.html">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">9</td>
+                    <td>Deepvue</td>
+                    <td>From ₹2 per check</td>
+                    <td>KYC and GST checks</td>
+                    <td>Own site</td>
+                    <td><a href="https://deepvue.ai/">Open</a></td>
+                    <td><a href="https://deepvue.ai/pricing/">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">10</td>
+                    <td>Masters India</td>
+                    <td>Not shown</td>
+                    <td>GSP; callback</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://www.mastersindia.co/gst-number-verification-api-bulk-utility/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">11</td>
+                    <td>ClearTax</td>
+                    <td>Not shown</td>
+                    <td>Sales contact</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">12</td>
+                    <td>Surepass</td>
+                    <td>Not shown</td>
+                    <td>Sandbox; form</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://surepass.io/gst-verification-api/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">13</td>
+                    <td>Cashfree</td>
+                    <td>Not shown</td>
+                    <td>₹100 trial credit</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://www.cashfree.com/gst-verification/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">14</td>
+                    <td>Perfios</td>
+                    <td>Not shown</td>
+                    <td>Subscription</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://perfios.ai/gst-verification-api/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">15</td>
+                    <td>Signzy</td>
+                    <td>Not shown</td>
+                    <td>Demo</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://www.signzy.com/fintech-apis/india-stack">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+                <tr>
+                    <td class="n">16</td>
+                    <td>IDfy</td>
+                    <td>Not shown</td>
+                    <td>Trial</td>
+                    <td>gstinapi list, 1 Nov</td>
+                    <td><a href="https://www.idfy.com/gst-api/">Open</a></td>
+                    <td>Not found</td>
+                </tr>
+            </table>
+        </div>
+        <p>gstinapi.in’s comparison is written by a seller. “Not shown” means no price was found, not that the service
+            is missing. “Not found” in the pricing column means we have no pricing page link for that provider.</p>
+    </section>
+    <section>
+        <h2>Cost per client per month (all operations)</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Operation</th>
+                    <th>Calls or credits</th>
+                    <th>Rate</th>
+                    <th>Cost before GST</th>
+                    <th>Scope</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>GSTIN check</td>
+                    <td>1 credit</td>
+                    <td>₹0.40</td>
+                    <td>₹0.40</td>
+                    <td>All</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>Return status</td>
+                    <td>2 credits</td>
+                    <td>₹0.40</td>
+                    <td>₹0.80</td>
+                    <td>All</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>GSTR-2B fetch</td>
+                    <td>3 credits</td>
+                    <td>₹0.40</td>
+                    <td>₹1.20</td>
+                    <td>Phase 2 read</td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>GSTR-2A fetch (price assumed same as 2B)</td>
+                    <td>3 credits</td>
+                    <td>₹0.40</td>
+                    <td>₹1.20</td>
+                    <td>Phase 2 read</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>GSTR-1 filing</td>
+                    <td>7 calls</td>
+                    <td>₹5</td>
+                    <td>₹35</td>
+                    <td>Full</td>
+                </tr>
+                <tr>
+                    <td class="n">6</td>
+                    <td>GSTR-3B filing</td>
+                    <td>5 calls</td>
+                    <td>₹5</td>
+                    <td>₹25</td>
+                    <td>Full</td>
+                </tr>
+                <tr>
+                    <td class="n">7</td>
+                    <td>2A/2B reconciliation</td>
+                    <td>2 calls</td>
+                    <td>₹5</td>
+                    <td>₹10</td>
+                    <td>Full</td>
+                </tr>
+                <tr>
+                    <td class="n">8</td>
+                    <td>Ledger, challan, notices</td>
+                    <td>4 calls</td>
+                    <td>₹5</td>
+                    <td>₹20</td>
+                    <td>Full</td>
+                </tr>
+                <tr>
+                    <td class="n">9</td>
+                    <td>Record transfer allowance (assumed)</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>₹5</td>
+                    <td>Full</td>
+                </tr>
+                <tr>
+                    <td class="n">10</td>
+                    <td>Total, public</td>
+                    <td>3 credits</td>
+                    <td></td>
+                    <td>₹1.20 (₹1.42 with GST)</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="n">11</td>
+                    <td>Total, read</td>
+                    <td>9 credits</td>
+                    <td></td>
+                    <td>₹3.60 (₹4.25 with GST)</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="n">12</td>
+                    <td>Total, full</td>
+                    <td>18 calls + 3 credits</td>
+                    <td></td>
+                    <td>₹96.20 (₹113.52 with GST)</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="n">13</td>
+                    <td>Optional: e-invoice</td>
+                    <td>3 credits each</td>
+                    <td>₹0.40</td>
+                    <td>₹1.20 per invoice</td>
+                    <td>Extra</td>
+                </tr>
+            </table>
+        </div>
+        <p>Full scope uses the public lookups plus per-call rows; it replaces the two read rows with per-call
+            reconciliation. Filing call counts and ₹5 rate come from GSTZen’s software pricing, used as a benchmark, not
+            an API quote. One monthly filer assumed; annual returns, OTP retries and corrections add cost.</p>
+    </section>
+    <section>
+        <h2>Annual GST API cost by client count (incl. GST)</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Scope</th>
+                    <th>50 clients</th>
+                    <th>100 clients</th>
+                    <th>500 clients</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>Phase 1: public data</td>
+                    <td>₹850</td>
+                    <td>₹1,699</td>
+                    <td>₹8,496</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>Phases 1–2: plus account data (read)</td>
+                    <td>₹2,549</td>
+                    <td>₹5,098</td>
+                    <td>₹25,488</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>Phases 1–3: all operations incl. filing</td>
+                    <td>₹68,110</td>
+                    <td>₹136,219</td>
+                    <td>₹681,096</td>
+                </tr>
+            </table>
+        </div>
+        <p>GST API fees only. Optional e-invoice calls are extra and depend on invoice volume.</p>
+    </section>
+    <section>
+        <h2>API and connection risks</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Risk</th>
+                    <th>Impact</th>
+                    <th>Mitigation</th>
+                    <th>Level</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>Client does not enable API access or picks the wrong GSP–ASP pair</td>
+                    <td>Connection fails</td>
+                    <td>Setup guide and connection test</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>OTP goes to the client’s or accountant’s phone</td>
+                    <td>Delays</td>
+                    <td>Collect contact early, send reminders</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>Session lasts about 6 hours; access ends after 30 days at most</td>
+                    <td>Sync stops</td>
+                    <td>Auto-refresh, expiry alerts</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>GST portal slow or down near due dates</td>
+                    <td>Late filing</td>
+                    <td>Queue, retry, file early, keep manual route</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>Timeout causes duplicate or unknown filing</td>
+                    <td>Wrong records</td>
+                    <td>Check status before retrying; unique request IDs</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">6</td>
+                    <td>Wrong data filed</td>
+                    <td>Penalty, liability</td>
+                    <td>Client approval step and audit trail</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">7</td>
+                    <td>Tax data leak</td>
+                    <td>Legal and trust damage</td>
+                    <td>Encrypt, limit access, consent, review DPDP duties</td>
+                    <td>High</td>
+                </tr>
+                <tr>
+                    <td class="n">8</td>
+                    <td>Vendor outage, shutdown or price rise</td>
+                    <td>Service and budget</td>
+                    <td>Swappable provider layer, contract SLA</td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td class="n">9</td>
+                    <td>Reseller between us and the GSP</td>
+                    <td>Extra failure point</td>
+                    <td>Ask who holds the GSP licence</td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td class="n">10</td>
+                    <td>GSTN changes fields or rules</td>
+                    <td>Features break</td>
+                    <td>Monitor changelogs, tolerant parsing</td>
+                    <td>Medium</td>
+                </tr>
+                <tr>
+                    <td class="n">11</td>
+                    <td>Credits or wallet run out, rate limits</td>
+                    <td>Calls fail</td>
+                    <td>Balance alerts, caching, scheduled sync</td>
+                    <td>Medium</td>
+                </tr>
+            </table>
+        </div>
+        <p>Levels are our judgement.</p>
+    </section>
+    <section>
+        <h2>Still to verify</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Item</th>
+                    <th>Why it matters</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>GSP quotes (WhiteBooks, Masters India, one more)</td>
+                    <td>Filing cost could differ a lot from the benchmark</td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>Sandbox.co.in billing period, quota and wallet rates</td>
+                    <td>Cannot compare without them</td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>Sandbox test of OTP and 2B fetch</td>
+                    <td>Confirms the connection works</td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>Data storage, retention and resale terms</td>
+                    <td>Privacy compliance</td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>Actual client and invoice volumes</td>
+                    <td>Drives API budget</td>
+                </tr>
+            </table>
+        </div>
+        <p></p>
+    </section>
+    <section>
+        <h2>Sources</h2>
+        <div class="w">
+            <table>
+                <tr>
+                    <th class="n"></th>
+                    <th>Source</th>
+                    <th>Link</th>
+                </tr>
+                <tr>
+                    <td class="n">1</td>
+                    <td>WhiteBooks</td>
+                    <td><a href="https://whitebooks.in/apis/gst">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">2</td>
+                    <td>gstinapi comparison</td>
+                    <td><a href="https://www.gstinapi.in/gst-verification-api-comparison">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">3</td>
+                    <td>gstinapi 2B</td>
+                    <td><a href="https://www.gstinapi.in/gst-return-api/gstr-2b-api">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">4</td>
+                    <td>APIserver</td>
+                    <td><a href="https://apiserver.in/">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">5</td>
+                    <td>GSTZen per call</td>
+                    <td><a href="https://gstzen.in/a/pricing-for-tax-consultant.html">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">6</td>
+                    <td>GSTZen validation</td>
+                    <td><a href="https://gstzen.in/gst-validator-api-pricing-details">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">7</td>
+                    <td>Sandbox</td>
+                    <td><a href="https://sandbox.co.in/pricing">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">8</td>
+                    <td>Appyflow</td>
+                    <td><a href="https://appyflow.in/verify-gst/">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">9</td>
+                    <td>gstincheck</td>
+                    <td><a href="https://gstincheck.co.in/pricing.html">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">10</td>
+                    <td>Deepvue</td>
+                    <td><a href="https://deepvue.ai/pricing/">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="n">11</td>
+                    <td>IndiaCos review</td>
+                    <td><a
+                            href="https://blogs.ecourtsindia.com/2026/11/03/indiacos-api-gst-cin-din-verification/">Open</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="n">12</td>
+                    <td>GST API access</td>
+                    <td><a
+                            href="https://tallysolutions.com/gst/gst-asp-consent-what-is-it-and-how-will-it-work-for-taxpayers/">Open</a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <p></p>
+    </section>
+</main>
+<script>
+    const M = [[1.4160000000000001, 25], [4.248, 60], [113.51599999999999, 105]];
+    const b = [...document.querySelectorAll('nav[role="tablist"] button[role="tab"]')], s = [...document.querySelectorAll('section')];
+    function show(i) { s.forEach((x, k) => x.hidden = k != i); b.forEach((x, k) => x.setAttribute('aria-selected', k == i)) }
+    b.forEach(x => x.onclick = () => show(x.dataset.i)); show(0);
+    function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function inlineText(node) {
+        if (node.nodeType === 3) return node.data.replace(/\s+/g, ' ');
+        if (node.nodeType !== 1) return '';
+        const tag = node.tagName.toLowerCase();
+        const inner = [...node.childNodes].map(inlineText).join('');
+        if (tag === 'a') return '[' + inner.trim() + '](' + (node.getAttribute('href') || '') + ')';
+        if (tag === 'b' || tag === 'strong') return inner.trim() ? '**' + inner.trim() + '**' : '';
+        if (tag === 'i' || tag === 'em') return inner.trim() ? '*' + inner.trim() + '*' : '';
+        if (tag === 'code') return '`' + node.textContent + '`';
+        return inner;
+    }
+    function tableToMd(table) {
+        const rows = [...table.querySelectorAll('tr')];
+        if (!rows.length) return '';
+        const out = [];
+        rows.forEach((tr, idx) => {
+            const cells = [...tr.children].map(c => inlineText(c).replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|'));
+            out.push('| ' + cells.join(' | ') + ' |');
+            if (idx === 0) out.push('| ' + cells.map(() => '---').join(' | ') + ' |');
+        });
+        return out.join('\n');
+    }
+    function exportMarkdown() {
+        const main = document.querySelector('main');
+        if (!main) return;
+        const blocks = [];
+        const h1 = main.querySelector('h1');
+        if (h1) blocks.push('# ' + inlineText(h1).trim());
+        [...main.children].forEach(el => {
+            const tag = el.tagName.toLowerCase();
+            if (tag === 'p' && el.textContent.trim()) blocks.push(inlineText(el).trim());
+            if (tag === 'section') {
+                [...el.children].forEach(child => {
+                    const ctag = child.tagName.toLowerCase();
+                    if (ctag === 'h2') blocks.push('## ' + inlineText(child).trim());
+                    else if (ctag === 'p' && child.textContent.trim()) blocks.push(inlineText(child).trim());
+                    else if (ctag === 'div' && child.querySelector('table')) blocks.push(tableToMd(child.querySelector('table')));
+                    else if (ctag === 'table') blocks.push(tableToMd(child));
+                });
+            }
+        });
+        downloadFile('gst-integration-report.md', blocks.join('\n\n') + '\n', 'text/markdown;charset=utf-8');
+    }
+    function exportHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[data-export-actions]').forEach(el => el.remove());
+        clone.querySelectorAll('section').forEach(sec => sec.removeAttribute('hidden'));
+        clone.querySelectorAll('nav[role="tablist"] button[role="tab"]').forEach(btn => btn.removeAttribute('aria-selected'));
+        downloadFile('gst-integration-report.html', '<!doctype html>\n' + clone.outerHTML, 'text/html;charset=utf-8');
+    }
+    document.getElementById('export-md')?.addEventListener('click', exportMarkdown);
+    document.getElementById('export-html')?.addEventListener('click', exportHtml);
+</script>
