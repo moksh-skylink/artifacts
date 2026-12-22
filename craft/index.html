@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>CRAFT Setup & Usage Guide</title>
+<meta name="claude:search" content="Setup and usage guide for CRAFT, a controlled-autonomy coding agent command-line tool. Covers installation on Windows, model providers, CLI options, slash commands, approvals and troubleshooting. A documentation page with a section menu and copyable commands.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--fg:#17202e;--mut:#566275;--line:#d5dce6;--card:#fff;--acc:#1f5fbf;--code:#132033;--codefg:#e3ecf8;--warn:#a65f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1622;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#172132;--acc:#79acff;--code:#080d16;--warn:#f0b357;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1622;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#172132;--acc:#79acff;--code:#080d16;--warn:#f0b357;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+nav{position:sticky;top:24px;align-self:start;font-size:14px}
+nav a{display:block;padding:6px 0;color:var(--mut);text-decoration:none}
+nav a:hover{color:var(--acc)}
+.export-actions{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.export-btn{font:600 13px/1.2 "IBM Plex Sans",system-ui,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;text-align:left}
+.export-btn:hover{border-color:var(--acc);color:var(--acc)}
+a{color:var(--acc)}
+h1{font-size:44px;line-height:1.1;margin:0 0 12px}
+h2{font-size:24px;margin:48px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:28px 0 8px}
+code,pre,kbd{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.88em}
+.code{position:relative;margin:12px 0}
+pre{background:var(--code);color:var(--codefg);padding:16px;border-radius:8px;overflow-x:auto;margin:0}
+.code button{position:absolute;top:8px;right:8px;font:12px "IBM Plex Sans",sans-serif;background:#26364f;color:#e3ecf8;border:0;border-radius:4px;padding:3px 10px;cursor:pointer}
+.t{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border:1px solid var(--line)}
+.note{border-left:4px solid var(--warn);background:var(--card);padding:12px 16px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--card);padding:4px 13px;font-weight:600;font-size:18px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;gap:16px}nav{position:static;display:flex;flex-wrap:wrap;gap:0 16px}.export-actions{width:100%;flex-direction:row;margin-top:8px;padding-top:10px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Sections">
+<a href="#prerequisites">Prerequisites</a><a href="#install">Installation</a><a href="#configure">Configuration</a><a href="#providers">Providers and models</a><a href="#launch">Launching</a><a href="#cli">Interactive CLI</a><a href="#safety">Approvals and safety</a><a href="#troubleshooting">Troubleshooting</a>
+<div class="export-actions" data-export-actions>
+<button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button>
+<button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
+</div>
+</nav>
+<main>
+<h1>CRAFT setup and usage guide</h1>
+<p><strong>CRAFT</strong> (Coding and Reasoning Agent for Technical Tasks) is a controlled-autonomy software engineering CLI agent with a bundled Java 25 runtime and embedded local persistence.</p>
+
+<h2 id="prerequisites">1. Prerequisites</h2>
+<p><strong>End-user portable CLI (Windows x64):</strong> no separate Java/JDK or PostgreSQL installation is required.</p>
+<p>Choose at least one model provider:</p>
+<ul>
+<li><strong>Ollama (local):</strong> <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> running locally (default <code>http://localhost:11434</code>) with a pulled model such as <code>llama3.2</code> or <code>qwen2.5-coder</code>.</li>
+<li><strong>Google Gemini (hosted):</strong> a Google AI Studio API key (<code>GEMINI_API_KEY</code>).</li>
+<li><strong>OpenAI (hosted):</strong> an OpenAI API key (<code>OPENAI_API_KEY</code>).</li>
+</ul>
+
+<h2 id="install">2. Installation (portable Windows x64 ZIP)</h2>
+<ol>
+<li>Download <code>craft-0.0.1-SNAPSHOT-windows-x64.zip</code>.</li>
+<li>Extract it to a folder of your choice (e.g. <code>C:\Tools\craft</code>).</li>
+<li>Verify the launcher works using the bundled Java 25 runtime:</li>
+</ol>
+<pre>cd C:\Tools\craft\craft-0.0.1-SNAPSHOT-windows-x64
+.\bin\craft.bat --version</pre>
+
+<h2 id="configure">3. First-time configuration</h2>
+<p>User configuration, the embedded H2 database and logs are stored outside the application directory under <code>CRAFT_HOME</code> (default <code>%USERPROFILE%\.craft</code> on Windows, <code>~/.craft</code> on Linux/macOS):</p>
+<div class="t"><table>
+<tr><th>Path under CRAFT_HOME</th><th>Contents</th></tr>
+<tr><td><code>config.properties</code></td><td>Saved provider, model and API key (owner-only permissions)</td></tr>
+<tr><td><code>data/craft-db.mv.db</code></td><td>Embedded H2 database: execution history, approvals, project context</td></tr>
+<tr><td><code>logs/craft.log</code></td><td>Application logs</td></tr>
+</table></div>
+<h3>Option A: interactive setup (<code>/config</code>)</h3>
+<p>Launch CRAFT:</p>
+<pre>.\bin\craft.bat</pre>
+<p>At <code>Run first-time provider setup now? [y/N]:</code> enter <code>y</code> (or run <code>/config</code> anytime). Choose your provider (<code>OLLAMA</code>, <code>OPENAI</code> or <code>GEMINI</code>), model, and API key or Ollama URL. After saving a new OpenAI or Gemini key, exit:</p>
+<pre>/exit</pre>
+<p>Then relaunch:</p>
+<pre>.\bin\craft.bat</pre>
+<p class="note"><strong>Important:</strong> provider clients read their API keys at startup. You must <code>/exit</code> and relaunch after saving a new <code>OPENAI</code> or <code>GEMINI</code> key via first-time setup or <code>/config</code>.</p>
+<h3>Option B: environment variables</h3>
+<p>Set your API key or Ollama URL before launching.</p>
+<pre># Gemini
+$env:GEMINI_API_KEY = "AIza..."
+.\bin\craft.bat --provider GEMINI --workspace C:\path\to\your\project
+
+# OpenAI
+$env:OPENAI_API_KEY = "sk-..."
+.\bin\craft.bat --provider OPENAI --workspace C:\path\to\your\project
+
+# Ollama
+.\bin\craft.bat --provider OLLAMA --model llama3.2 --workspace C:\path\to\your\project</pre>
+
+<h2 id="providers">4. Supported providers and default models</h2>
+<div class="t"><table>
+<tr><th>Provider</th><th>Default model</th><th>Default allowlist</th><th>Required config</th></tr>
+<tr><td><code>OLLAMA</code> (default)</td><td><code>llama3.2</code></td><td><code>llama3.2</code>, <code>qwen2.5-coder</code></td><td><code>OLLAMA_BASE_URL</code> (default <code>http://localhost:11434</code>)</td></tr>
+<tr><td><code>GEMINI</code></td><td><code>gemini-2.5-flash</code></td><td><code>gemini-2.5-flash</code>, <code>gemini-2.5-pro</code></td><td><code>GEMINI_API_KEY</code></td></tr>
+<tr><td><code>OPENAI</code></td><td><code>gpt-4o-mini</code></td><td><code>gpt-4o-mini</code>, <code>gpt-4o</code>, <code>gpt-4.1-mini</code>, <code>gpt-4.1</code></td><td><code>OPENAI_API_KEY</code></td></tr>
+</table></div>
+
+<h2 id="launch">5. Launching CRAFT</h2>
+<h3>Interactive mode</h3>
+<pre>.\bin\craft.bat --workspace C:\Work\my-java-project</pre>
+<h3>Single-objective (one-shot) mode</h3>
+<pre>.\bin\craft.bat --provider GEMINI --workspace C:\Work\my-java-project --objective "Inspect the project and explain its architecture"</pre>
+<h3>CLI options</h3>
+<div class="t"><table>
+<tr><th>Flag</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>-w, --workspace &lt;path&gt;</code></td><td>Authorize a local project directory</td><td>Prompted at startup</td></tr>
+<tr><td><code>-p, --provider &lt;name&gt;</code></td><td>Select <code>OPENAI</code>, <code>OLLAMA</code> or <code>GEMINI</code></td><td><code>OLLAMA</code> (or saved config)</td></tr>
+<tr><td><code>-m, --model &lt;name&gt;</code></td><td>Model for the active provider</td><td>Provider default</td></tr>
+<tr><td><code>--max-steps &lt;n&gt;</code></td><td>Maximum agent steps per execution</td><td><code>10</code></td></tr>
+<tr><td><code>--timeout &lt;seconds&gt;</code></td><td>Overall execution timeout</td><td><code>120</code></td></tr>
+<tr><td><code>-o, --objective &lt;text&gt;</code></td><td>Run one coding objective and exit</td><td>Interactive mode</td></tr>
+<tr><td><code>-v, --version</code></td><td>Print CLI and Java runtime version</td><td>—</td></tr>
+<tr><td><code>-h, --help</code></td><td>Print help and exit</td><td>—</td></tr>
+</table></div>
+
+<h2 id="cli">6. Using the interactive CLI</h2>
+<h3>Slash commands</h3>
+<div class="t"><table>
+<tr><th>Command</th><th>Description</th></tr>
+<tr><td><code>/workspace [path]</code></td><td>Show or authorize the project directory</td></tr>
+<tr><td><code>/provider [OPENAI|OLLAMA|GEMINI]</code></td><td>Show or switch the AI provider</td></tr>
+<tr><td><code>/model [name|default]</code></td><td>Show or switch the model</td></tr>
+<tr><td><code>/config</code></td><td>Run the provider/credential setup wizard</td></tr>
+<tr><td><code>/limits [steps] [seconds]</code></td><td>Show or update <code>maxSteps</code> and <code>timeout</code></td></tr>
+<tr><td><code>/history</code></td><td>List recent persisted executions</td></tr>
+<tr><td><code>/resume &lt;executionId&gt;</code></td><td>Resume a paused <code>AWAITING_APPROVAL</code> execution</td></tr>
+<tr><td><code>/status</code></td><td>Show workspace, provider, model, limits and paths</td></tr>
+<tr><td><code>/version</code></td><td>Show CLI version</td></tr>
+<tr><td><code>/new</code></td><td>Start a fresh session context</td></tr>
+<tr><td><code>/help</code></td><td>Show available commands</td></tr>
+<tr><td><code>/exit</code> or <code>/quit</code></td><td>Exit the CLI</td></tr>
+</table></div>
+<h3>Entering objectives</h3>
+<p>For a single line, type your request and press <kbd style="font-size:13px;padding:1px 6px">Enter</kbd>:</p>
+<pre>craft [my-project]> Inspect the codebase and add unit tests for UserService</pre>
+<p>For multiple lines, put <code>"""</code> on the first and last lines so the whole block runs as one objective:</p>
+<pre>craft [my-project]> """
+... Inspect the existing Java project and implement an EmailValidator utility.
+... Requirements:
+... 1. Add EmailValidator.isValid(String email).
+... 2. Add unit tests and run the test suite.
+... """</pre>
+
+<h2 id="safety">7. Approvals and safety controls</h2>
+<p><strong>Workspace confinement:</strong> CRAFT can only read, search, edit or run commands inside the authorized <code>--workspace</code> directory.</p>
+<p><strong>Human-in-the-loop approvals:</strong> mutating operations (<code>create_file</code>, <code>write_file</code>, <code>append_file</code>, <code>edit_file</code>) and non-verification <code>run_command</code> calls pause in <code>AWAITING_APPROVAL</code> and prompt you:</p>
+<div class="keys">
+<kbd>y</kbd><span>Approve this operation</span>
+<kbd>n</kbd><span>Deny this operation</span>
+<kbd>a</kbd><span>Approve all pending operations in the current batch</span>
+<kbd>q</kbd><span>Leave pending and pause (resume later with <code>/resume &lt;executionId&gt;</code>, even after restarting)</span>
+</div>
+<p class="note"><strong>Unsupported:</strong> CRAFT does not delete files or simulate deletion through edits.</p>
+
+<h2 id="troubleshooting">8. Troubleshooting</h2>
+<ul>
+<li><strong>Slow local Ollama timeouts:</strong> raise the timeout (<code>/limits 10 300</code> or <code>--timeout 300</code>) and make sure the model is pulled (<code>ollama pull llama3.2</code>).</li>
+<li><strong>Key saved via <code>/config</code> not active:</strong> restart <code>craft.bat</code> once after saving a new OpenAI or Gemini key.</li>
+<li><strong>Invalid <code>CRAFT_HOME</code> error on startup:</strong> point <code>CRAFT_HOME</code> to a writable directory, not an existing file.</li>
+</ul>
+</main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(p=>{
+  const w=document.createElement('div');w.className='code';p.before(w);w.append(p);
+  const b=document.createElement('button');b.textContent='Copy';w.append(b);
+  b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}
+    catch(e){getSelection().selectAllChildren(p);b.textContent='Selected'}
+    setTimeout(()=>b.textContent='Copy',1500);
+  };
+});
+function downloadFile(filename,content,mimeType){
+  const blob=new Blob([content],{type:mimeType});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function inlineText(node){
+  if(node.nodeType===3)return node.data.replace(/\s+/g,' ');
+  if(node.nodeType!==1)return '';
+  const tag=node.tagName.toLowerCase();
+  if(tag==='code'||tag==='kbd'){
+    const code=node.textContent;
+    const fence=code.includes('`')?'``':'`';
+    return fence+(code.startsWith('`')||code.endsWith('`')?' '+code+' ':code)+fence;
+  }
+  const inner=[...node.childNodes].map(inlineText).join('');
+  if(tag==='a')return '['+inner.trim()+']('+(node.getAttribute('href')||'')+')';
+  if(tag==='strong'||tag==='b')return inner.trim()?'**'+inner.trim()+'**':'';
+  if(tag==='em'||tag==='i')return inner.trim()?'*'+inner.trim()+'*':'';
+  return inner;
+}
+function tableToMd(table){
+  const rows=[...table.querySelectorAll('tr')];
+  if(!rows.length)return '';
+  const out=[];
+  rows.forEach((tr,idx)=>{
+    const cells=[...tr.children].map(c=>inlineText(c).replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
+    out.push('| '+cells.join(' | ')+' |');
+    if(idx===0)out.push('| '+cells.map(()=>'---').join(' | ')+' |');
+  });
+  return out.join('\n');
+}
+function listToMd(listEl,ordered){
+  let num=1;
+  return [...listEl.children]
+    .filter(li=>li.tagName.toLowerCase()==='li')
+    .map(li=>(ordered?(num++)+'. ':'- ')+[...li.childNodes].map(inlineText).join('').replace(/\s+/g,' ').trim())
+    .join('\n');
+}
+function preToMd(pre){
+  const text=pre.textContent.replace(/\n+$/,'');
+  const fence=text.includes('```')?'````':'```';
+  return fence+'\n'+text+'\n'+fence;
+}
+function exportMarkdown(){
+  const main=document.querySelector('main');
+  if(!main)return;
+  const blocks=[];
+  [...main.children].forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    if(tag==='h1'||tag==='h2'||tag==='h3'){
+      const level=tag==='h1'?'#':tag==='h2'?'##':'###';
+      blocks.push(level+' '+inlineText(el).trim());
+    }else if(tag==='p'){
+      const text=inlineText(el).trim();
+      if(el.classList.contains('note'))blocks.push('> '+text);
+      else if(text)blocks.push(text);
+    }else if(tag==='ul'||tag==='ol'){
+      blocks.push(listToMd(el,tag==='ol'));
+    }else if(tag==='pre'){
+      blocks.push(preToMd(el));
+    }else if(tag==='div'&&el.classList.contains('code')){
+      const pre=el.querySelector('pre');
+      if(pre)blocks.push(preToMd(pre));
+    }else if(tag==='div'&&el.classList.contains('t')){
+      const table=el.querySelector('table');
+      if(table)blocks.push(tableToMd(table));
+    }else if(tag==='div'&&el.classList.contains('keys')){
+      const kbds=[...el.querySelectorAll('kbd')];
+      const spans=[...el.querySelectorAll('span')];
+      const lines=kbds.map((k,i)=>`- \`${k.textContent.trim()}\` — ${spans[i]?inlineText(spans[i]).trim():''}`);
+      if(lines.length)blocks.push(lines.join('\n'));
+    }
+  });
+  downloadFile('craft-setup-usage-guide.md',blocks.join('\n\n')+'\n','text/markdown;charset=utf-8');
+}
+function exportHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[data-export-actions]').forEach(el=>el.remove());
+  clone.querySelectorAll('.code').forEach(w=>{
+    const pre=w.querySelector('pre');
+    if(pre)w.replaceWith(pre);
+  });
+  downloadFile('craft-setup-usage-guide.html','<!doctype html>\n'+clone.outerHTML,'text/html;charset=utf-8');
+}
+document.getElementById('export-md')?.addEventListener('click',exportMarkdown);
+document.getElementById('export-html')?.addEventListener('click',exportHtml);
+</script>
+</body>
+</html>
