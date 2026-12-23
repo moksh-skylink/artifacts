@@ -7,55 +7,142 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <meta name="description" content="Welcome to the Artifacts Library of Moksh Patel — standalone technical handbooks, guides, and visual artifacts.">
 <style>
-:root{--bg:#fafaf7;--card:#fff;--ink:#1d2330;--mute:#5d667a;--line:#e1e3ea;--acc:#1f6feb;--accbg:#e8f0fe}
-@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f2a;--ink:#e6e9f0;--mute:#9aa3b5;--line:#2c3342;--acc:#6ea8ff;--accbg:#1c2a44}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:840px;margin:0 auto;padding:56px 20px 72px}
-.pill{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:500;margin-bottom:14px}
-h1{font-size:clamp(1.75rem,3.5vw,2.35rem);line-height:1.2;margin:0 0 12px}
-.lead{color:var(--mute);font-size:1.08rem;margin:0 0 36px;max-width:62ch}
-h2{font-size:1.15rem;margin:0 0 14px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;transition:border-color .15s ease,transform .15s ease}
+:root{
+  --bg:#f6f7fb;--surface:#ffffff;--surface-alt:#eef2f9;--ink:#141b29;--mute:#556074;
+  --line:#dfe5ef;--acc:#1f6feb;--acc2:#4f46e5;--accbg:rgba(31,111,235,.10);
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d111a;--surface:#151b28;--surface-alt:#1c2436;--ink:#e7edf7;--mute:#98a4ba;
+    --line:#273248;--acc:#6ea8ff;--acc2:#a78bfa;--accbg:rgba(110,168,255,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:radial-gradient(900px 420px at 15% -10%,var(--accbg),transparent 70%),var(--bg);
+  color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100dvh;
+}
+main{
+  max-width:1000px;
+  margin:0 auto;
+  padding:clamp(28px,6vw,64px) max(16px,env(safe-area-inset-right,0px)) clamp(36px,6vw,64px) max(16px,env(safe-area-inset-left,0px));
+}
+.hero{margin-bottom:clamp(28px,5vw,44px)}
+.badge-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--accbg);color:var(--acc);
+  border:1px solid rgba(31,111,235,.18);
+  border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;
+}
+h1{
+  font-size:clamp(1.65rem,4.4vw,2.6rem);
+  line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;
+}
+.lead{color:var(--mute);font-size:clamp(.98rem,2vw,1.1rem);margin:0;max-width:60ch}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+h2{font-size:.85rem;margin:0;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.count{font-size:.82rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{
+  display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:20px;box-shadow:var(--shadow);min-width:0;
+  transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
 .card:hover{border-color:var(--acc);transform:translateY(-2px)}
-.card-title{font-weight:600;font-size:1.05rem;margin:0 0 6px;color:var(--ink)}
-.card-desc{font-size:.93rem;color:var(--mute);margin:0 0 12px}
+.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tag{
+  font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px;background:var(--surface-alt);color:var(--mute);
+}
 .card-path{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
-footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+.card-title{font-weight:700;font-size:1.1rem;line-height:1.3;margin:0 0 8px;color:var(--ink)}
+.card-desc{font-size:.94rem;color:var(--mute);margin:0 0 16px;flex:1}
+.card-cta{font-size:.86rem;font-weight:600;color:var(--acc);display:inline-flex;align-items:center;gap:4px}
+footer{
+  margin-top:clamp(36px,6vw,56px);padding-top:18px;border-top:1px solid var(--line);
+  color:var(--mute);font-size:13.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card{padding:16px;border-radius:12px}
+}
 </style>
 </head>
 <body>
 <main>
-  <span class="pill">Artifacts Library</span>
-  <h1>Welcome to the Artifacts Library of Moksh Patel</h1>
-  <p class="lead">A curated collection of standalone HTML handbooks, architecture notes, and technical reference guides.</p>
+  <header class="hero">
+    <div class="badge-row">
+      <span class="pill">Artifacts Library</span>
+    </div>
+    <h1>Welcome to the Artifacts Library of Moksh Patel</h1>
+    <p class="lead">A curated collection of standalone HTML handbooks, technical investigations, architecture notes, and interactive guides.</p>
+  </header>
 
-  <h2>Available Artifacts</h2>
+  <div class="section-head">
+    <h2>Available Artifacts</h2>
+    <span class="count">4 published</span>
+  </div>
+
   <div class="grid">
     <a class="card" href="./rclone/">
+      <div class="card-top">
+        <span class="tag">Handbook</span>
+        <span class="card-path">/rclone/</span>
+      </div>
       <div class="card-title">Rclone Handbook: Postgres &rarr; Google Drive</div>
-      <p class="card-desc">Architecture, OAuth 2.0 flow, upload lifecycle, credential security, and Docker backup patterns.</p>
-      <span class="card-path">/rclone/</span>
+      <p class="card-desc">Architecture, OAuth 2.0 flow, upload lifecycle, credential security, Mermaid diagrams, and Docker backup patterns.</p>
+      <span class="card-cta">Open guide &rarr;</span>
     </a>
+
     <a class="card" href="./gst/">
+      <div class="card-top">
+        <span class="tag">Investigation</span>
+        <span class="card-path">/gst/</span>
+      </div>
       <div class="card-title">GST Integration: Investigation Report</div>
       <p class="card-desc">API providers, scope breakdown, per-client &amp; annual API cost estimates, and integration risks.</p>
-      <span class="card-path">/gst/</span>
+      <span class="card-cta">Open report &rarr;</span>
     </a>
+
     <a class="card" href="./itr/">
+      <div class="card-top">
+        <span class="tag">Investigation</span>
+        <span class="card-path">/itr/</span>
+      </div>
       <div class="card-title">ITR Integration: Investigation Report</div>
       <p class="card-desc">ERI vs vendor routes, API operations, per-client cost estimates, free tiers, and integration risks.</p>
-      <span class="card-path">/itr/</span>
+      <span class="card-cta">Open report &rarr;</span>
     </a>
+
     <a class="card" href="./craft/">
+      <div class="card-top">
+        <span class="tag">CLI Guide</span>
+        <span class="card-path">/craft/</span>
+      </div>
       <div class="card-title">CRAFT Setup &amp; Usage Guide</div>
-      <p class="card-desc">Portable Windows CLI installation, provider config, slash commands, approvals, and troubleshooting.</p>
-      <span class="card-path">/craft/</span>
+      <p class="card-desc">Portable Windows CLI installation, provider configuration, slash commands, approvals, and troubleshooting.</p>
+      <span class="card-cta">Open guide &rarr;</span>
     </a>
   </div>
 
-  <footer>Published by Moksh Patel</footer>
+  <footer>
+    <span>Published by Moksh Patel</span>
+    <span>Clean URL static library</span>
+  </footer>
 </main>
 </body>
 </html>

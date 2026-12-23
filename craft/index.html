@@ -8,42 +8,86 @@
 <meta name="claude:search" content="Setup and usage guide for CRAFT, a controlled-autonomy coding agent command-line tool. Covers installation on Windows, model providers, CLI options, slash commands, approvals and troubleshooting. A documentation page with a section menu and copyable commands.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f7fa;--fg:#17202e;--mut:#566275;--line:#d5dce6;--card:#fff;--acc:#1f5fbf;--code:#132033;--codefg:#e3ecf8;--warn:#a65f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1622;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#172132;--acc:#79acff;--code:#080d16;--warn:#f0b357;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1622;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#172132;--acc:#79acff;--code:#080d16;--warn:#f0b357;color-scheme:dark}
+:root{--bg:#f5f7fb;--fg:#17202e;--mut:#566275;--line:#d5dce6;--card:#fff;--head:#edf2f9;--acc:#1f5fbf;--accbg:rgba(31,95,191,.10);--code:#132033;--codefg:#e3ecf8;--warn:#a65f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1420;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#151f30;--head:#1c283d;--acc:#79acff;--accbg:rgba(121,172,255,.14);--code:#080d16;--warn:#f0b357;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1420;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#151f30;--head:#1c283d;--acc:#79acff;--accbg:rgba(121,172,255,.14);--code:#080d16;--warn:#f0b357;color-scheme:dark}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
-.wrap{max-width:1080px;margin:auto;padding:24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
-nav{position:sticky;top:24px;align-self:start;font-size:14px}
-nav a{display:block;padding:6px 0;color:var(--mut);text-decoration:none}
-nav a:hover{color:var(--acc)}
-.export-actions{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.export-btn{font:600 13px/1.2 "IBM Plex Sans",system-ui,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;text-align:left}
-.export-btn:hover{border-color:var(--acc);color:var(--acc)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:auto;padding:clamp(16px,3vw,32px) max(16px,env(safe-area-inset-right,0px)) clamp(40px,6vw,64px) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
+.nav-bar-top{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.home-link{color:var(--acc);background:var(--accbg);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:8px;display:inline-flex;align-items:center;min-height:34px;white-space:nowrap}
+.home-link:hover{filter:brightness(.95)}
+.menu-btn{display:none;appearance:none;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:600 13px/1.2 inherit;padding:7px 11px;min-height:34px;cursor:pointer;white-space:nowrap}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-links a{display:block;padding:6px 10px;border-radius:7px;color:var(--mut);text-decoration:none}
+.nav-links a:hover{color:var(--acc);background:var(--accbg)}
+.export-actions{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.export-btn{font:600 13px/1.2 "IBM Plex Sans",system-ui,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-height:34px;cursor:pointer;text-align:left;white-space:nowrap}
+.export-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+main{min-width:0;overflow-wrap:break-word}
 a{color:var(--acc)}
-h1{font-size:44px;line-height:1.1;margin:0 0 12px}
-h2{font-size:24px;margin:48px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
-h3{font-size:17px;margin:28px 0 8px}
+h1{font-size:clamp(1.65rem,4.4vw,2.65rem);line-height:1.14;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:clamp(1.22rem,3vw,1.5rem);margin:40px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:clamp(1.02rem,2.2vw,1.08rem);margin:24px 0 8px}
 code,pre,kbd{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.88em}
-.code{position:relative;margin:12px 0}
-pre{background:var(--code);color:var(--codefg);padding:16px;border-radius:8px;overflow-x:auto;margin:0}
-.code button{position:absolute;top:8px;right:8px;font:12px "IBM Plex Sans",sans-serif;background:#26364f;color:#e3ecf8;border:0;border-radius:4px;padding:3px 10px;cursor:pointer}
-.t{overflow-x:auto}
+code{overflow-wrap:anywhere}
+.code{position:relative;margin:12px 0;max-width:100%}
+pre{background:var(--code);color:var(--codefg);padding:16px 78px 16px 16px;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;margin:0}
+pre code{overflow-wrap:normal}
+.code button{position:absolute;top:8px;right:8px;font:600 12px "IBM Plex Sans",sans-serif;background:#26364f;color:#e3ecf8;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
+.t{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
-th,td{text-align:left;vertical-align:top;padding:8px 12px;border:1px solid var(--line)}
-.note{border-left:4px solid var(--warn);background:var(--card);padding:12px 16px}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
-kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--card);padding:4px 13px;font-weight:600;font-size:18px}
-@media(max-width:760px){.wrap{grid-template-columns:1fr;gap:16px}nav{position:static;display:flex;flex-wrap:wrap;gap:0 16px}.export-actions{width:100%;flex-direction:row;margin-top:8px;padding-top:10px}h1{font-size:34px}}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--head);font-weight:700;font-size:13px}
+.note{border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:12px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--bg);padding:4px 13px;font-weight:600;font-size:17px;text-align:center}
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr;gap:16px;padding-top:0}
+  nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;margin:0 calc(max(16px,env(safe-area-inset-left,0px)) * -1)}
+  .nav-bar-top{margin-bottom:0}
+  .menu-btn{display:inline-flex;align-items:center;gap:4px}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;box-shadow:0 12px 24px rgba(0,0,0,.14)}
+  nav.nav-open .nav-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .nav-links a{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .export-actions{flex-direction:row;margin-top:0;padding-top:0;border-top:0;gap:6px}
+  .export-btn{padding:6px 9px;font-size:12px}
+}
+@media(max-width:640px){
+  .t{border:0;background:transparent;overflow:visible}
+  table,tbody,tr,td{display:block;width:100%;background:transparent}
+  tr:first-child{display:none}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+  td{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(98px,38%) minmax(0,1fr);gap:8px;font-size:13.5px}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);font-weight:700;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+}
+@media(max-width:520px){
+  pre{padding:40px 12px 12px}
+  kbd{font-size:15px;padding:3px 10px}
+}
+@media(max-width:420px){
+  nav.nav-open .nav-links{grid-template-columns:1fr}
+  td{grid-template-columns:1fr;gap:2px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav aria-label="Sections">
+<div class="nav-bar-top" data-nav-chrome>
+<a class="home-link" href="../">&larr; Library</a>
+<button type="button" class="menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="nav-drawer">Sections &#9662;</button>
+</div>
+<div class="nav-links" id="nav-drawer">
 <a href="#prerequisites">Prerequisites</a><a href="#install">Installation</a><a href="#configure">Configuration</a><a href="#providers">Providers and models</a><a href="#launch">Launching</a><a href="#cli">Interactive CLI</a><a href="#safety">Approvals and safety</a><a href="#troubleshooting">Troubleshooting</a>
+</div>
 <div class="export-actions" data-export-actions>
-<button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button>
+<button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export MD</button>
 <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
 </div>
 </nav>
@@ -259,9 +303,42 @@ function exportMarkdown(){
   });
   downloadFile('craft-setup-usage-guide.md',blocks.join('\n\n')+'\n','text/markdown;charset=utf-8');
 }
+document.querySelectorAll('table').forEach(table=>{
+  const headers=[...table.querySelectorAll('tr:first-child th')].map(th=>th.textContent.trim());
+  if(!headers.length)return;
+  table.querySelectorAll('tr').forEach(tr=>{
+    if(tr.querySelector('th'))return;
+    [...tr.children].forEach((td,idx)=>{
+      if(headers[idx])td.setAttribute('data-label',headers[idx]);
+    });
+  });
+});
+const navEl=document.querySelector('nav');
+const navToggle=document.getElementById('nav-toggle');
+const navDrawer=document.getElementById('nav-drawer');
+if(navEl&&navToggle&&navDrawer){
+  navToggle.addEventListener('click',()=>{
+    const open=navEl.classList.toggle('nav-open');
+    navToggle.setAttribute('aria-expanded',open?'true':'false');
+  });
+  navDrawer.querySelectorAll('a').forEach(link=>{
+    link.addEventListener('click',()=>{
+      navEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    });
+  });
+  document.addEventListener('click',e=>{
+    if(!navEl.contains(e.target)){
+      navEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    }
+  });
+}
 function exportHtml(){
   const clone=document.documentElement.cloneNode(true);
-  clone.querySelectorAll('[data-export-actions]').forEach(el=>el.remove());
+  clone.querySelectorAll('[data-export-actions],[data-nav-chrome]').forEach(el=>el.remove());
+  clone.querySelectorAll('nav.nav-open').forEach(el=>el.classList.remove('nav-open'));
+  clone.querySelectorAll('td[data-label]').forEach(el=>el.removeAttribute('data-label'));
   clone.querySelectorAll('.code').forEach(w=>{
     const pre=w.querySelector('pre');
     if(pre)w.replaceWith(pre);

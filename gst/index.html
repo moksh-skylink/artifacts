@@ -7,11 +7,14 @@
     content="A spreadsheet-style business brief on adding GST data features to a CRM. Tabs cover scope, providers, per-client and annual API cost, risks and sources.">
 <style>
     :root {
-        --bg: #fff;
+        --bg: #f6faf8;
+        --card: #ffffff;
         --fg: #14231c;
-        --line: #c9d5ce;
-        --head: #e6f0ea;
+        --mut: #4f6358;
+        --line: #d3dfd8;
+        --head: #e7f2ec;
         --acc: #146c43;
+        --accbg: rgba(20, 108, 67, .11);
         box-sizing: border-box;
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px)
@@ -19,87 +22,79 @@
 
     @media(prefers-color-scheme:dark) {
         :root:not([data-theme="light"]) {
-            --bg: #101a15;
+            --bg: #0e1713;
+            --card: #14201a;
             --fg: #e4eee8;
-            --line: #33463c;
-            --head: #1c2d24;
+            --mut: #95ab9e;
+            --line: #2a3c33;
+            --head: #1b2c23;
             --acc: #6fd3a0;
+            --accbg: rgba(111, 211, 160, .14);
             color-scheme: dark
         }
     }
 
     :root[data-theme="dark"] {
-        --bg: #101a15;
+        --bg: #0e1713;
+        --card: #14201a;
         --fg: #e4eee8;
-        --line: #33463c;
-        --head: #1c2d24;
+        --mut: #95ab9e;
+        --line: #2a3c33;
+        --head: #1b2c23;
         --acc: #6fd3a0;
+        --accbg: rgba(111, 211, 160, .14);
         color-scheme: dark
     }
 
     html {
-        scroll-padding-top: env(safe-area-inset-top, 0px)
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box
+    }
+
+    *, *::before, *::after {
+        box-sizing: inherit
     }
 
     body {
         margin: 0;
-        background: var(--bg);
+        background: radial-gradient(800px 340px at 15% -8%, var(--accbg), transparent 70%), var(--bg);
         color: var(--fg);
-        font: 15px/1.5 "Segoe UI", system-ui, sans-serif
+        font: 15.5px/1.6 "Segoe UI", system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        min-height: 100dvh
     }
 
     main {
-        max-width: 1040px;
+        max-width: 1060px;
         margin: auto;
-        padding: 24px 16px
+        padding: clamp(16px, 3.5vw, 32px) max(16px, env(safe-area-inset-right, 0px)) clamp(36px, 6vw, 56px) max(16px, env(safe-area-inset-left, 0px));
+        overflow-wrap: break-word
     }
 
-    h1 {
-        margin: 0 0 8px;
-        font-size: 1.7rem
-    }
-
-    h2 {
-        font-size: 1.1rem
-    }
-
-    p {
-        max-width: 75ch
-    }
-
-    nav {
+    .top-bar {
         display: flex;
-        flex-wrap: wrap;
-        border-bottom: 2px solid var(--acc);
-        margin-top: 20px
-    }
-
-    nav[role="tablist"] button {
-        font: inherit;
-        background: var(--head);
-        color: var(--fg);
-        border: 1px solid var(--line);
-        border-bottom: 0;
-        padding: 8px 14px;
-        cursor: pointer
-    }
-
-    nav[role="tablist"] button[aria-selected=true] {
-        background: var(--acc);
-        color: var(--bg)
-    }
-
-    .doc-head {
-        display: flex;
-        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 8px
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 18px
     }
 
-    .doc-head h1 {
-        margin: 0
+    .home-link {
+        color: var(--acc);
+        background: var(--accbg);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px
+    }
+
+    .home-link:hover {
+        filter: brightness(.95)
     }
 
     .export-actions {
@@ -109,51 +104,155 @@
     }
 
     .export-btn {
-        font: 500 .88rem/1.2 inherit;
-        background: var(--head);
+        font: 600 .86rem/1.2 inherit;
+        background: var(--card);
         color: var(--fg);
         border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 6px 12px;
+        border-radius: 8px;
+        padding: 7px 12px;
+        min-height: 36px;
         cursor: pointer
     }
 
     .export-btn:hover {
         border-color: var(--acc);
-        color: var(--acc)
+        color: var(--acc);
+        background: var(--accbg)
+    }
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.45rem, 4vw, 2rem);
+        line-height: 1.2;
+        letter-spacing: -.015em
+    }
+
+    h2 {
+        font-size: clamp(1.08rem, 2.5vw, 1.25rem);
+        margin: 0 0 14px
+    }
+
+    p {
+        max-width: 75ch;
+        color: var(--mut)
+    }
+
+    .lead {
+        margin: 0 0 20px;
+        font-size: clamp(.95rem, 2vw, 1.04rem)
+    }
+
+    nav[role="tablist"] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--head);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 6px;
+        margin-top: 16px
+    }
+
+    nav[role="tablist"] button {
+        font: 600 .88rem/1.2 inherit;
+        background: transparent;
+        color: var(--mut);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 8px 13px;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 36px
+    }
+
+    nav[role="tablist"] button:hover {
+        color: var(--fg);
+        background: var(--accbg)
+    }
+
+    nav[role="tablist"] button[aria-selected=true] {
+        background: var(--acc);
+        color: var(--bg);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .14)
+    }
+
+    section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: clamp(16px, 3vw, 22px);
+        margin-top: 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .04)
+    }
+
+    section[hidden] {
+        display: none !important
+    }
+
+    section p {
+        margin: 14px 0 0;
+        font-size: .92rem
+    }
+
+    section p:empty {
+        display: none
     }
 
     .w {
-        overflow-x: auto
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px
     }
 
     table {
         border-collapse: collapse;
         width: 100%;
-        min-width: 480px
+        font-size: 14.5px
     }
 
     th,
     td {
-        border: 1px solid var(--line);
-        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        padding: 10px 12px;
         text-align: left;
         vertical-align: top
     }
 
-    th,
-    .n {
-        background: var(--head)
+    th:last-child,
+    td:last-child {
+        border-right: 0
+    }
+
+    tr:last-child td {
+        border-bottom: 0
+    }
+
+    th {
+        background: var(--head);
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: .01em
     }
 
     .n {
-        width: 28px;
-        text-align: center
+        background: var(--head);
+        width: 34px;
+        text-align: center;
+        color: var(--mut);
+        font-weight: 600
+    }
+
+    tr:hover td:not(.n) {
+        background: var(--accbg)
     }
 
     input {
         font: inherit;
         width: 8em;
+        max-width: 100%;
         margin-right: 16px;
         background: var(--bg);
         color: var(--fg);
@@ -162,38 +261,125 @@
     }
 
     a {
-        color: var(--acc)
+        color: var(--acc);
+        overflow-wrap: anywhere
     }
 
-    input {
-        font: inherit;
-        width: 8em;
-        margin-right: 16px;
-        background: var(--bg);
-        color: var(--fg);
-        border: 1px solid var(--line);
-        padding: 4px
+    @media(max-width:720px) {
+        nav[role="tablist"] {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin
+        }
+
+        nav[role="tablist"] button {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            font-size: 13.5px
+        }
+
+        section {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            padding: 0;
+            margin-top: 18px
+        }
+
+        .w {
+            border: 0;
+            overflow: visible
+        }
+
+        table,
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: 100%
+        }
+
+        tr:first-child {
+            display: none
+        }
+
+        tr {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .04)
+        }
+
+        td {
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            padding: 7px 0;
+            display: grid;
+            grid-template-columns: minmax(98px, 38%) minmax(0, 1fr);
+            gap: 8px;
+            font-size: 14px
+        }
+
+        td:last-child {
+            border-bottom: 0;
+            padding-bottom: 2px
+        }
+
+        td.n {
+            display: inline-block;
+            width: auto;
+            background: var(--accbg);
+            color: var(--acc);
+            border: 0;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 12px;
+            margin-bottom: 6px
+        }
+
+        td.n::before {
+            content: "#";
+            display: inline;
+            margin-right: 1px
+        }
+
+        td:not(.n)::before {
+            content: attr(data-label);
+            font-weight: 700;
+            color: var(--mut);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding-top: 2px
+        }
     }
 
-    a {
-        color: var(--acc)
+    @media(max-width:420px) {
+        td {
+            grid-template-columns: 1fr;
+            gap: 2px
+        }
     }
 </style>
 <main>
-    <div class="doc-head">
-        <h1>GST integration: investigation report</h1>
+    <div class="top-bar" data-nav-chrome>
+        <a class="home-link" href="../">&larr; Library</a>
         <div class="export-actions" data-export-actions>
-            <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export Markdown</button>
+            <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export MD</button>
             <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
         </div>
     </div>
-    <p>API providers, costs and risks for adding GST data to our CRM. Researched 22 December 2026. Public prices change,
+    <h1>GST integration: investigation report</h1>
+    <p class="lead">API providers, costs and risks for adding GST data to our CRM. Researched 22 December 2026. Public prices change,
         so confirm in writing before purchase. Rupee figures are estimates built on the assumptions shown.</p>
     <nav role="tablist"><button role="tab" data-i="0">Summary</button><button role="tab"
             data-i="1">Scope</button><button role="tab" data-i="2">Providers</button><button role="tab" data-i="3">API
             breakdown</button><button role="tab" data-i="4">Annual API cost</button><button role="tab"
             data-i="5">Risks</button><button role="tab" data-i="6">Open items</button><button role="tab"
-            data-i="7">Sources</button></nav>
+            data-i="7">Sources</button><button role="tab" data-i="all">All sections</button></nav>
     <section>
         <h2>Key findings</h2>
         <div class="w">
@@ -832,8 +1018,22 @@
 <script>
     const M = [[1.4160000000000001, 25], [4.248, 60], [113.51599999999999, 105]];
     const b = [...document.querySelectorAll('nav[role="tablist"] button[role="tab"]')], s = [...document.querySelectorAll('section')];
-    function show(i) { s.forEach((x, k) => x.hidden = k != i); b.forEach((x, k) => x.setAttribute('aria-selected', k == i)) }
+    function show(i) {
+        const all = i === 'all';
+        s.forEach((x, k) => x.hidden = all ? false : k != i);
+        b.forEach(x => x.setAttribute('aria-selected', x.dataset.i == i));
+    }
     b.forEach(x => x.onclick = () => show(x.dataset.i)); show(0);
+    document.querySelectorAll('table').forEach(table => {
+        const headers = [...table.querySelectorAll('tr:first-child th')].map(th => th.textContent.trim());
+        if (!headers.length) return;
+        table.querySelectorAll('tr').forEach(tr => {
+            if (tr.querySelector('th')) return;
+            [...tr.children].forEach((td, idx) => {
+                if (headers[idx] && !td.classList.contains('n')) td.setAttribute('data-label', headers[idx]);
+            });
+        });
+    });
     function downloadFile(filename, content, mimeType) {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -890,7 +1090,8 @@
     }
     function exportHtml() {
         const clone = document.documentElement.cloneNode(true);
-        clone.querySelectorAll('[data-export-actions]').forEach(el => el.remove());
+        clone.querySelectorAll('[data-export-actions],[data-nav-chrome],button[data-i="all"]').forEach(el => el.remove());
+        clone.querySelectorAll('td[data-label]').forEach(td => td.removeAttribute('data-label'));
         clone.querySelectorAll('section').forEach(sec => sec.removeAttribute('hidden'));
         clone.querySelectorAll('nav[role="tablist"] button[role="tab"]').forEach(btn => btn.removeAttribute('aria-selected'));
         downloadFile('gst-integration-report.html', '<!doctype html>\n' + clone.outerHTML, 'text/html;charset=utf-8');
