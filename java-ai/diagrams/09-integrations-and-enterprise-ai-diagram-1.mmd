@@ -1,0 +1,6 @@
+flowchart LR
+  Host[CRAFT host] --> Client[MCP client]
+  Client <-->|Protocol messages| Server[MCP server]
+  Server --> CRM[CRM API]
+  Server --> Docs[Document system]
+  Server --> ERP[ERP API]

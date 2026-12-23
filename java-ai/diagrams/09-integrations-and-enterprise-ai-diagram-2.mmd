@@ -1,0 +1,10 @@
+flowchart TD
+  Org[Organization context: policies, teams, identity]
+  Org --> CRM[CRM bounded context]
+  Org --> HR[HR bounded context]
+  Org --> Finance[Finance bounded context]
+  Org --> Eng[Engineering bounded context]
+  CRM --> CRMAPI[CRM domain APIs]
+  HR --> HRAPI[HR domain APIs]
+  Finance --> FinAPI[Finance domain APIs]
+  Eng --> Git[Git / CI APIs]

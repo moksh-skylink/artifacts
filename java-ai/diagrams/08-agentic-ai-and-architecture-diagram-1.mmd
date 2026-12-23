@@ -1,0 +1,17 @@
+flowchart TD
+  Start[User task] --> Context[Load authorized context]
+  Context --> Plan[Plan / decide]
+  Plan --> Validate[Validate proposed action]
+  Validate --> Allowed{Allowed?}
+  Allowed -- No --> Explain[Reject or ask for clarification]
+  Allowed -- Yes --> Approval{Approval required?}
+  Approval -- Yes --> Wait[Wait for human approval]
+  Wait --> Approved{Approved?}
+  Approved -- No --> Explain
+  Approved -- Yes --> Execute[Execute tool]
+  Approval -- No --> Execute
+  Execute --> Observe[Observe result]
+  Observe --> Verify[Verify outcome]
+  Verify --> Done{Goal satisfied?}
+  Done -- No --> Plan
+  Done -- Yes --> Report[Report evidence and outcome]

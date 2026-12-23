@@ -1,0 +1,10 @@
+flowchart TD
+  Text[Text] --> Tokenize[Tokenization]
+  Tokenize --> Embed[Token embeddings]
+  Embed --> Pos[Position information]
+  Pos --> Blocks[Transformer blocks]
+  Blocks --> Head[Output / next-token scores]
+  Head --> Sample[Select next token]
+  Sample --> Loop{Stop?}
+  Loop -- No --> Blocks
+  Loop -- Yes --> Result[Final sequence]

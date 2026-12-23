@@ -1,0 +1,11 @@
+flowchart TD
+  UI[CLI / Web / REST] --> App[Application service]
+  App --> Orchestrator[AI orchestration layer]
+  Orchestrator --> Model[Model abstraction]
+  Orchestrator --> Retrieval[RAG / knowledge]
+  Orchestrator --> Tools[Tool registry]
+  Tools --> Domain[Domain services]
+  Domain --> DB[(Databases)]
+  Domain --> APIs[External APIs]
+  App --> Security[Identity / authorization / approvals]
+  App --> Obs[Audit / metrics / traces]

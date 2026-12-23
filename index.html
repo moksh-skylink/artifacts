@@ -6,83 +6,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <meta name="description" content="Welcome to the Artifacts Library of Moksh Patel — standalone technical handbooks, guides, and visual artifacts.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f7fb;--surface:#ffffff;--surface-alt:#eef2f9;--ink:#141b29;--mute:#556074;
-  --line:#dfe5ef;--acc:#1f6feb;--acc2:#4f46e5;--accbg:rgba(31,111,235,.10);
-  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05);
+  --bg:#ffffff;--bg-subtle:#f8fafc;--bg-nav:rgba(255,255,255,.88);--surface:#ffffff;--surface-alt:#f1f5f9;
+  --ink:#1e293b;--heading:#0f172a;--mute:#64748b;--line:#e2e8f0;
+  --acc:#1a73e8;--accbg:rgba(26,115,232,.09);
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0d111a;--surface:#151b28;--surface-alt:#1c2436;--ink:#e7edf7;--mute:#98a4ba;
-    --line:#273248;--acc:#6ea8ff;--acc2:#a78bfa;--accbg:rgba(110,168,255,.14);
-    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+  :root:not([data-theme=light]){
+    --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--surface:#0f172a;--surface-alt:#1e293b;
+    --ink:#cbd5e1;--heading:#f8fafc;--mute:#94a3b8;--line:#1e293b;
+    --acc:#60a5fa;--accbg:rgba(96,165,250,.12);
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
     color-scheme:dark;
   }
+}
+:root[data-theme=dark]{
+  --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--surface:#0f172a;--surface-alt:#1e293b;
+  --ink:#cbd5e1;--heading:#f8fafc;--mute:#94a3b8;--line:#1e293b;
+  --acc:#60a5fa;--accbg:rgba(96,165,250,.12);
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;
-  background:radial-gradient(900px 420px at 15% -10%,var(--accbg),transparent 70%),var(--bg);
+  background:var(--bg);
   color:var(--ink);
-  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font:16.5px/1.7 "Source Serif 4",Georgia,"Times New Roman",serif;
   min-height:100dvh;
 }
-main{
-  max-width:1000px;
-  margin:0 auto;
-  padding:clamp(28px,6vw,64px) max(16px,env(safe-area-inset-right,0px)) clamp(36px,6vw,64px) max(16px,env(safe-area-inset-left,0px));
+.topbar{
+  position:sticky;top:0;z-index:40;height:58px;
+  background:var(--bg-nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
 }
-.hero{margin-bottom:clamp(28px,5vw,44px)}
+.topbar-brand{font-weight:700;font-size:15px;color:var(--heading);text-decoration:none;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:8px}
+.ver-pill{font-size:11px;font-weight:600;color:var(--acc);background:var(--accbg);padding:2px 7px;border-radius:999px}
+.icon-btn{appearance:none;background:var(--bg-subtle);color:var(--ink);border:1px solid var(--line);border-radius:7px;font:600 12.5px/1 "Source Serif 4",Georgia,serif;padding:7px 10px;height:32px;cursor:pointer;display:inline-flex;align-items:center}
+.icon-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+main{
+  max-width:1040px;
+  margin:0 auto;
+  padding:clamp(28px,5vw,56px) max(20px,env(safe-area-inset-right,0px)) clamp(40px,6vw,64px) max(20px,env(safe-area-inset-left,0px));
+}
+.hero{margin-bottom:clamp(28px,5vw,44px);padding-bottom:24px;border-bottom:1px solid var(--line)}
 .badge-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
   background:var(--accbg);color:var(--acc);
-  border:1px solid rgba(31,111,235,.18);
-  border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;
+  border:1px solid rgba(26,115,232,.18);
+  border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;
 }
 h1{
-  font-size:clamp(1.65rem,4.4vw,2.6rem);
-  line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;
+  font-size:clamp(1.75rem,4.2vw,2.65rem);color:var(--heading);
+  line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;
 }
-.lead{color:var(--mute);font-size:clamp(.98rem,2vw,1.1rem);margin:0;max-width:60ch}
+.lead{color:var(--mute);font-size:clamp(1rem,1.8vw,1.12rem);margin:0;max-width:62ch}
 .section-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line);
+  margin:0 0 18px;
 }
-h2{font-size:.85rem;margin:0;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
-.count{font-size:.82rem;color:var(--mute)}
+h2{font-size:11.5px;margin:0;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.count{font-size:12.5px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .card{
   display:flex;flex-direction:column;text-decoration:none;color:inherit;
-  background:var(--surface);border:1px solid var(--line);border-radius:14px;
-  padding:20px;box-shadow:var(--shadow);min-width:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:20px;min-width:0;
   transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
 }
-.card:hover{border-color:var(--acc);transform:translateY(-2px)}
+.card:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:var(--shadow)}
 .card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .tag{
-  font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
-  padding:3px 9px;border-radius:6px;background:var(--surface-alt);color:var(--mute);
+  font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  padding:3px 8px;border-radius:5px;background:var(--surface-alt);color:var(--mute);
 }
-.card-path{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
-.card-title{font-weight:700;font-size:1.1rem;line-height:1.3;margin:0 0 8px;color:var(--ink)}
-.card-desc{font-size:.94rem;color:var(--mute);margin:0 0 16px;flex:1}
+.card-path{font:12px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card-title{font-weight:700;font-size:1.12rem;line-height:1.3;margin:0 0 8px;color:var(--heading)}
+.card-desc{font-size:.95rem;color:var(--mute);margin:0 0 16px;flex:1}
 .card-cta{font-size:.86rem;font-weight:600;color:var(--acc);display:inline-flex;align-items:center;gap:4px}
+.nav-ico{width:13px;height:13px;flex-shrink:0;opacity:.8;transition:transform .15s,opacity .15s}
+.card:hover .nav-ico{transform:translateX(2px);opacity:1}
 footer{
   margin-top:clamp(36px,6vw,56px);padding-top:18px;border-top:1px solid var(--line);
-  color:var(--mute);font-size:13.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
+  color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
 }
 @media (max-width:640px){
   .grid{grid-template-columns:1fr;gap:12px}
-  .card{padding:16px;border-radius:12px}
+  .card{padding:16px}
 }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <a class="topbar-brand" href="./">Artifacts Library <span class="ver-pill">v1.0</span></a>
+  <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle theme">&#9680;</button>
+</header>
 <main>
   <header class="hero">
     <div class="badge-row">
@@ -94,7 +121,7 @@ footer{
 
   <div class="section-head">
     <h2>Available Artifacts</h2>
-    <span class="count">4 published</span>
+    <span class="count">5 published</span>
   </div>
 
   <div class="grid">
@@ -105,7 +132,7 @@ footer{
       </div>
       <div class="card-title">Rclone Handbook: Postgres &rarr; Google Drive</div>
       <p class="card-desc">Architecture, OAuth 2.0 flow, upload lifecycle, credential security, Mermaid diagrams, and Docker backup patterns.</p>
-      <span class="card-cta">Open guide &rarr;</span>
+      <span class="card-cta">Open guide <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
     </a>
 
     <a class="card" href="./gst/">
@@ -115,7 +142,7 @@ footer{
       </div>
       <div class="card-title">GST Integration: Investigation Report</div>
       <p class="card-desc">API providers, scope breakdown, per-client &amp; annual API cost estimates, and integration risks.</p>
-      <span class="card-cta">Open report &rarr;</span>
+      <span class="card-cta">Open report <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
     </a>
 
     <a class="card" href="./itr/">
@@ -125,7 +152,7 @@ footer{
       </div>
       <div class="card-title">ITR Integration: Investigation Report</div>
       <p class="card-desc">ERI vs vendor routes, API operations, per-client cost estimates, free tiers, and integration risks.</p>
-      <span class="card-cta">Open report &rarr;</span>
+      <span class="card-cta">Open report <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
     </a>
 
     <a class="card" href="./craft/">
@@ -135,14 +162,37 @@ footer{
       </div>
       <div class="card-title">CRAFT Setup &amp; Usage Guide</div>
       <p class="card-desc">Portable Windows CLI installation, provider configuration, slash commands, approvals, and troubleshooting.</p>
-      <span class="card-cta">Open guide &rarr;</span>
+      <span class="card-cta">Open guide <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
+    </a>
+
+    <a class="card" href="./java-ai/">
+      <div class="card-top">
+        <span class="tag">Handbook</span>
+        <span class="card-path">/java-ai/</span>
+      </div>
+      <div class="card-title">Java AI Engineering Handbook</div>
+      <p class="card-desc">AI &amp; LLM fundamentals, RAG, Spring AI, LangChain4j, agentic architecture, MCP, production engineering, and the CRAFT case study.</p>
+      <span class="card-cta">Open handbook <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
     </a>
   </div>
 
   <footer>
-    <span>Published by Moksh Patel</span>
-    <span>Clean URL static library</span>
+    <span>Clean URL static documentation library</span>
+    <span>Created &amp; Researched by <strong>Moksh Patel</strong></span>
   </footer>
 </main>
+<script>
+const themeBtn=document.getElementById('theme-toggle');
+try{
+  const savedTheme=localStorage.getItem('library-theme');
+  if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
+}catch(e){}
+themeBtn?.addEventListener('click',()=>{
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const next=isDark?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('library-theme',next);}catch(e){}
+});
+</script>
 </body>
 </html>

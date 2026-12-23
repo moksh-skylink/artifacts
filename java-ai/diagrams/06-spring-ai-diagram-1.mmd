@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant S as Spring service
+  participant C as ChatClient
+  participant A as Advisors
+  participant M as Chat model
+  S->>C: prompt()
+  C->>A: Run advisor chain
+  A->>M: Build and send request
+  M-->>A: Model response
+  A-->>C: Transform / post-process
+  C-->>S: Response

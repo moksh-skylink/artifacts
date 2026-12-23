@@ -6,92 +6,155 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>CRAFT Setup & Usage Guide</title>
 <meta name="claude:search" content="Setup and usage guide for CRAFT, a controlled-autonomy coding agent command-line tool. Covers installation on Windows, model providers, CLI options, slash commands, approvals and troubleshooting. A documentation page with a section menu and copyable commands.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f7fb;--fg:#17202e;--mut:#566275;--line:#d5dce6;--card:#fff;--head:#edf2f9;--acc:#1f5fbf;--accbg:rgba(31,95,191,.10);--code:#132033;--codefg:#e3ecf8;--warn:#a65f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1420;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#151f30;--head:#1c283d;--acc:#79acff;--accbg:rgba(121,172,255,.14);--code:#080d16;--warn:#f0b357;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d1420;--fg:#e1e8f2;--mut:#98a5ba;--line:#2a3649;--card:#151f30;--head:#1c283d;--acc:#79acff;--accbg:rgba(121,172,255,.14);--code:#080d16;--warn:#f0b357;color-scheme:dark}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:1100px;margin:auto;padding:clamp(16px,3vw,32px) max(16px,env(safe-area-inset-right,0px)) clamp(40px,6vw,64px) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,48px)}
-nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;font-size:14px}
-.nav-bar-top{display:flex;align-items:center;gap:6px;margin-bottom:12px}
-.home-link{color:var(--acc);background:var(--accbg);text-decoration:none;font-weight:600;font-size:13px;padding:7px 11px;border-radius:8px;display:inline-flex;align-items:center;min-height:34px;white-space:nowrap}
-.home-link:hover{filter:brightness(.95)}
-.menu-btn{display:none;appearance:none;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:600 13px/1.2 inherit;padding:7px 11px;min-height:34px;cursor:pointer;white-space:nowrap}
+:root{
+  --bg:#ffffff;--bg-subtle:#f8fafc;--bg-nav:rgba(255,255,255,.88);--panel:#ffffff;
+  --text:#1e293b;--muted:#64748b;--line:#e2e8f0;--line-strong:#cbd5e1;
+  --accent:#1a73e8;--accbg:rgba(26,115,232,.09);--heading:#0f172a;--link:#1a73e8;
+  --hover:#f1f5f9;--quote-bg:#f8fafc;--quote-fg:#334155;--inline-code:#f1f5f9;
+  --head:#f8fafc;--code:#0f172a;--codefg:#e2e8f0;--warn:#a65f00;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --topbar-h:58px;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--panel:#0f172a;
+    --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+    --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+    --hover:#1e293b;--quote-bg:#111827;--quote-fg:#cbd5e1;--inline-code:#1e293b;
+    --head:#111827;--code:#020617;--codefg:#e2e8f0;--warn:#f0b357;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--panel:#0f172a;
+  --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+  --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+  --hover:#1e293b;--quote-bg:#111827;--quote-fg:#cbd5e1;--inline-code:#1e293b;
+  --head:#111827;--code:#020617;--codefg:#e2e8f0;--warn:#f0b357;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 20px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.75 "Source Serif 4",Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+.progress-bar{position:fixed;top:0;left:0;height:2.5px;width:0;background:var(--accent);z-index:60;transition:width .08s linear}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;height:var(--topbar-h);background:var(--bg-nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.home-link{color:var(--muted);text-decoration:none;font-weight:500;font-size:13px;padding:5px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--line);background:var(--bg-subtle);transition:color .15s,border-color .15s}
+.home-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-ico{width:13px;height:13px;flex-shrink:0;opacity:.78;transition:transform .15s,opacity .15s}
+.home-link:hover .nav-ico{transform:translateX(-2px);opacity:1}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--heading);font-weight:700;font-size:15px;letter-spacing:-.015em;white-space:nowrap}
+.ver-pill{font-size:11px;font-weight:600;color:var(--accent);background:var(--accbg);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+.icon-btn,.export-btn{appearance:none;background:var(--bg-subtle);color:var(--text);border:1px solid var(--line);border-radius:7px;font:600 12.5px/1 "Source Serif 4",Georgia,serif;padding:7px 10px;height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.icon-btn:hover,.export-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accbg)}
+.export-group{display:inline-flex;align-items:center;gap:5px}
+.menu-btn{display:none}
+.docs-shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr) 224px;gap:0;min-height:calc(100vh - var(--topbar-h))}
+.sidebar{position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));overflow-y:auto;border-right:1px solid var(--line);padding:22px 14px 32px 20px;background:var(--bg)}
+.nav-group-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 8px}
 .nav-links{display:flex;flex-direction:column;gap:2px}
-.nav-links a{display:block;padding:6px 10px;border-radius:7px;color:var(--mut);text-decoration:none}
-.nav-links a:hover{color:var(--acc);background:var(--accbg)}
-.export-actions{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.export-btn{font:600 13px/1.2 "IBM Plex Sans",system-ui,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;min-height:34px;cursor:pointer;text-align:left;white-space:nowrap}
-.export-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
-main{min-width:0;overflow-wrap:break-word}
-a{color:var(--acc)}
-h1{font-size:clamp(1.65rem,4.4vw,2.65rem);line-height:1.14;letter-spacing:-.02em;margin:0 0 12px}
-h2{font-size:clamp(1.22rem,3vw,1.5rem);margin:40px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
-h3{font-size:clamp(1.02rem,2.2vw,1.08rem);margin:24px 0 8px}
-code,pre,kbd{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.88em}
-code{overflow-wrap:anywhere}
-.code{position:relative;margin:12px 0;max-width:100%}
-pre{background:var(--code);color:var(--codefg);padding:16px 78px 16px 16px;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;margin:0}
-pre code{overflow-wrap:normal}
-.code button{position:absolute;top:8px;right:8px;font:600 12px "IBM Plex Sans",sans-serif;background:#26364f;color:#e3ecf8;border:0;border-radius:6px;padding:5px 10px;cursor:pointer}
-.t{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
-th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.nav-links a{display:block;padding:6px 10px;text-decoration:none;color:var(--muted);border-left:2px solid transparent;border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.4;transition:color .12s,background .12s,border-color .12s}
+.nav-links a:hover{color:var(--heading);background:var(--hover)}
+.nav-links a.active{color:var(--accent);background:var(--accbg);border-left-color:var(--accent);font-weight:600}
+.docs-main{min-width:0;padding:clamp(24px,4vw,44px) clamp(20px,5vw,56px) 64px;max-width:920px;width:100%;margin:0 auto;overflow-wrap:break-word}
+.breadcrumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.breadcrumbs a{color:var(--muted);text-decoration:none}
+.breadcrumbs a:hover{color:var(--accent)}
+a{color:var(--link)}
+h1{font-size:clamp(1.85rem,3.8vw,2.5rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;color:var(--heading)}
+h2{font-size:clamp(1.2rem,2.4vw,1.45rem);margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--heading);scroll-margin-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 18px)}
+h3{font-size:clamp(1.02rem,2vw,1.12rem);margin:24px 0 8px;color:var(--heading)}
+code,pre,kbd{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.875em}
+code{background:var(--inline-code);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+.code{position:relative;margin:14px 0;max-width:100%}
+pre{background:var(--code);color:var(--codefg);padding:16px 74px 16px 16px;border-radius:9px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;margin:0;border:1px solid var(--line-strong);line-height:1.55}
+pre code{overflow-wrap:normal;background:transparent;padding:0}
+.code button{position:absolute;top:9px;right:9px;font:600 11.5px "Source Serif 4",Georgia,serif;background:rgba(255,255,255,.10);color:#e2e8f0;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .15s}
+.code button:hover{background:rgba(255,255,255,.22)}
+.t{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg)}
+th,td{text-align:left;vertical-align:top;padding:10px 13px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
 th:last-child,td:last-child{border-right:0}
 tr:last-child td{border-bottom:0}
-th{background:var(--head);font-weight:700;font-size:13px}
-.note{border-left:4px solid var(--warn);background:var(--card);border-radius:8px;padding:12px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--bg);padding:4px 13px;font-weight:600;font-size:17px;text-align:center}
-@media(max-width:860px){
-  .wrap{grid-template-columns:1fr;gap:16px;padding-top:0}
-  nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;margin:0 calc(max(16px,env(safe-area-inset-left,0px)) * -1)}
-  .nav-bar-top{margin-bottom:0}
-  .menu-btn{display:inline-flex;align-items:center;gap:4px}
-  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;box-shadow:0 12px 24px rgba(0,0,0,.14)}
-  nav.nav-open .nav-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .nav-links a{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .export-actions{flex-direction:row;margin-top:0;padding-top:0;border-top:0;gap:6px}
-  .export-btn{padding:6px 9px;font-size:12px}
+th{background:var(--head);font-weight:600;font-size:12.5px;color:var(--heading)}
+.note{border-left:3.5px solid var(--warn);background:var(--quote-bg);border-radius:0 8px 8px 0;padding:12px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+kbd{border:1px solid var(--line-strong);border-bottom-width:3px;border-radius:6px;background:var(--bg);padding:4px 13px;font-weight:600;font-size:16px;text-align:center}
+.toc-rail{position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));overflow-y:auto;padding:24px 18px 32px 12px;font-size:12.5px}
+.toc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.toc-list{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:10px;margin-bottom:24px}
+.toc-list a{color:var(--muted);text-decoration:none;line-height:1.4;padding:2px 0;transition:color .12s}
+.toc-list a:hover{color:var(--accent)}
+footer{margin-top:44px;padding:24px 0 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.top-btn{position:fixed;right:20px;bottom:20px;z-index:35;appearance:none;background:var(--panel);color:var(--accent);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:8px 14px;font:600 12.5px "Source Serif 4",Georgia,serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:1239px){.docs-shell{grid-template-columns:250px minmax(0,1fr)}.toc-rail{display:none}}
+@media(max-width:900px){
+  .docs-shell{grid-template-columns:1fr}
+  .sidebar{display:none;position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));left:0;right:0;height:auto;max-height:70vh;z-index:44;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 16px 32px rgba(0,0,0,.18);padding:14px 16px 20px}
+  .sidebar.nav-open{display:block}
+  .menu-btn{display:inline-flex}
+  .brand-text{display:none}
 }
 @media(max-width:640px){
   .t{border:0;background:transparent;overflow:visible}
   table,tbody,tr,td{display:block;width:100%;background:transparent}
   tr:first-child{display:none}
-  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+  tr{background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
   td{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(98px,38%) minmax(0,1fr);gap:8px;font-size:13.5px}
   td:last-child{border-bottom:0}
-  td::before{content:attr(data-label);font-weight:700;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+  td::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
 }
-@media(max-width:520px){
+@media(max-width:460px){
+  .topbar{padding:0 12px;gap:6px}
   pre{padding:40px 12px 12px}
   kbd{font-size:15px;padding:3px 10px}
-}
-@media(max-width:420px){
-  nav.nav-open .nav-links{grid-template-columns:1fr}
   td{grid-template-columns:1fr;gap:2px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .progress-bar,.topbar,.sidebar,.toc-rail,.code button,.top-btn,[data-export-actions],[data-nav-chrome]{display:none!important}
+  .docs-shell{display:block}
+  .docs-main{max-width:none;padding:0}
+  pre{background:#f8fafc;color:#111;border:1px solid #cbd5e1;white-space:pre-wrap;padding:12px}
+  a{color:#111;text-decoration:underline}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<nav aria-label="Sections">
-<div class="nav-bar-top" data-nav-chrome>
-<a class="home-link" href="../">&larr; Library</a>
-<button type="button" class="menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="nav-drawer">Sections &#9662;</button>
-</div>
+<div class="progress-bar" id="progress-bar" data-nav-chrome></div>
+<header class="topbar" data-nav-chrome>
+  <div class="topbar-left">
+    <a class="home-link" href="../"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5L5.5 8 10 3.5"/></svg>Library</a>
+    <a class="brand" href="#"><span class="brand-text">CRAFT Guide</span></a>
+    <span class="ver-pill">v1.0</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle theme">&#9680;</button>
+    <div class="export-group" data-export-actions>
+      <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">MD</button>
+      <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">HTML</button>
+      <button type="button" class="export-btn" id="export-pdf" title="Print or save as PDF">PDF</button>
+    </div>
+    <button type="button" class="icon-btn menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Sections <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+  </div>
+</header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" data-nav-chrome>
+<div class="nav-group-title">Sections</div>
 <div class="nav-links" id="nav-drawer">
 <a href="#prerequisites">Prerequisites</a><a href="#install">Installation</a><a href="#configure">Configuration</a><a href="#providers">Providers and models</a><a href="#launch">Launching</a><a href="#cli">Interactive CLI</a><a href="#safety">Approvals and safety</a><a href="#troubleshooting">Troubleshooting</a>
 </div>
-<div class="export-actions" data-export-actions>
-<button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">Export MD</button>
-<button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">Export HTML</button>
-</div>
-</nav>
-<main>
+</aside>
+<main class="docs-main">
+<div class="breadcrumbs" data-nav-chrome><a href="../">Artifacts Library</a><span>/</span><span>CRAFT Setup &amp; Usage Guide</span></div>
 <h1>CRAFT setup and usage guide</h1>
 <p><strong>CRAFT</strong> (Coding and Reasoning Agent for Technical Tasks) is a controlled-autonomy software engineering CLI agent with a bundled Java 25 runtime and embedded local persistence.</p>
 
@@ -213,8 +276,14 @@ $env:OPENAI_API_KEY = "sk-..."
 <li><strong>Key saved via <code>/config</code> not active:</strong> restart <code>craft.bat</code> once after saving a new OpenAI or Gemini key.</li>
 <li><strong>Invalid <code>CRAFT_HOME</code> error on startup:</strong> point <code>CRAFT_HOME</code> to a writable directory, not an existing file.</li>
 </ul>
+<footer><span>CRAFT Setup &amp; Usage Guide</span><span>Created &amp; Researched by <strong>Moksh Patel</strong></span></footer>
 </main>
+<aside class="toc-rail" data-nav-chrome>
+  <div class="toc-title">On this page</div>
+  <div class="toc-list" id="toc-list"></div>
+</aside>
 </div>
+<button type="button" class="top-btn" id="top-btn" data-nav-chrome aria-label="Back to top"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10L8 5.5 12.5 10"/></svg>Top</button>
 <script>
 document.querySelectorAll('pre').forEach(p=>{
   const w=document.createElement('div');w.className='code';p.before(w);w.append(p);
@@ -313,31 +382,66 @@ document.querySelectorAll('table').forEach(table=>{
     });
   });
 });
-const navEl=document.querySelector('nav');
+const themeBtn=document.getElementById('theme-toggle');
+try{
+  const savedTheme=localStorage.getItem('craft-theme');
+  if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
+}catch(e){}
+themeBtn?.addEventListener('click',()=>{
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const next=isDark?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('craft-theme',next);}catch(e){}
+});
+const navEl=document.getElementById('sidebar');
 const navToggle=document.getElementById('nav-toggle');
-const navDrawer=document.getElementById('nav-drawer');
-if(navEl&&navToggle&&navDrawer){
-  navToggle.addEventListener('click',()=>{
+if(navEl&&navToggle){
+  navToggle.addEventListener('click',e=>{
+    e.stopPropagation();
     const open=navEl.classList.toggle('nav-open');
     navToggle.setAttribute('aria-expanded',open?'true':'false');
   });
-  navDrawer.querySelectorAll('a').forEach(link=>{
+  navEl.querySelectorAll('a').forEach(link=>{
     link.addEventListener('click',()=>{
       navEl.classList.remove('nav-open');
       navToggle.setAttribute('aria-expanded','false');
     });
   });
   document.addEventListener('click',e=>{
-    if(!navEl.contains(e.target)){
+    if(!navEl.contains(e.target)&&e.target!==navToggle){
       navEl.classList.remove('nav-open');
       navToggle.setAttribute('aria-expanded','false');
     }
   });
 }
+const tocList=document.getElementById('toc-list');
+const h2s=[...document.querySelectorAll('main h2[id]')];
+if(tocList){
+  h2s.forEach(h=>{
+    const a=document.createElement('a');
+    a.href='#'+h.id;a.textContent=h.textContent.trim();
+    tocList.appendChild(a);
+  });
+}
+const progressBar=document.getElementById('progress-bar');
+const topBtn=document.getElementById('top-btn');
+const sideLinks=[...document.querySelectorAll('#nav-drawer a')];
+function onScroll(){
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-window.innerHeight;
+  if(progressBar&&max>0)progressBar.style.width=Math.min(100,Math.max(0,(window.scrollY/max)*100))+'%';
+  if(topBtn)topBtn.classList.toggle('show',window.scrollY>360);
+  let cur=h2s[0]?.id||'';
+  for(const h of h2s){if(h.getBoundingClientRect().top<=140)cur=h.id;}
+  sideLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+topBtn?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 function exportHtml(){
   const clone=document.documentElement.cloneNode(true);
   clone.querySelectorAll('[data-export-actions],[data-nav-chrome]').forEach(el=>el.remove());
-  clone.querySelectorAll('nav.nav-open').forEach(el=>el.classList.remove('nav-open'));
+  clone.querySelectorAll('.nav-open').forEach(el=>el.classList.remove('nav-open'));
   clone.querySelectorAll('td[data-label]').forEach(el=>el.removeAttribute('data-label'));
   clone.querySelectorAll('.code').forEach(w=>{
     const pre=w.querySelector('pre');
@@ -347,6 +451,7 @@ function exportHtml(){
 }
 document.getElementById('export-md')?.addEventListener('click',exportMarkdown);
 document.getElementById('export-html')?.addEventListener('click',exportHtml);
+document.getElementById('export-pdf')?.addEventListener('click',()=>window.print());
 </script>
 </body>
 </html>

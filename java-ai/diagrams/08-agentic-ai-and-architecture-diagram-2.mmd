@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> RECEIVED
+  RECEIVED --> PLANNING
+  PLANNING --> AWAITING_APPROVAL
+  PLANNING --> EXECUTING: no approval required
+  AWAITING_APPROVAL --> EXECUTING: approved
+  AWAITING_APPROVAL --> REJECTED: denied / expired
+  EXECUTING --> VERIFYING
+  VERIFYING --> COMPLETED: verified
+  VERIFYING --> PLANNING: retry / next step
+  VERIFYING --> FAILED: unrecoverable
+  COMPLETED --> [*]
+  FAILED --> [*]
+  REJECTED --> [*]

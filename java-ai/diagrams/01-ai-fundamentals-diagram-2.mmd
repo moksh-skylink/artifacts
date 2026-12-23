@@ -1,0 +1,7 @@
+flowchart LR
+  I[Input features] --> H1[Hidden layer]
+  H1 --> H2[Hidden layer]
+  H2 --> O[Output / prediction]
+  O --> L[Loss: how wrong was it?]
+  L --> U[Update weights]
+  U --> H1

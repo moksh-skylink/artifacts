@@ -1,0 +1,9 @@
+flowchart TD
+  Q[User question] --> E1[Embed question]
+  E1 --> S[Vector / hybrid search]
+  DB[(Knowledge index)] --> S
+  S --> R[Relevant chunks]
+  R --> P[Build grounded prompt]
+  Q --> P
+  P --> L[LLM]
+  L --> A[Answer with evidence]

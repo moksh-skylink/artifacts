@@ -1,0 +1,7 @@
+flowchart LR
+  Source[PDF / DOC / Wiki / DB] --> Parse[Parse and extract]
+  Parse --> Clean[Clean and normalize]
+  Clean --> Split[Chunk]
+  Split --> Meta[Attach metadata and ACL labels]
+  Meta --> Embed[Embedding model]
+  Embed --> Store[(Vector store)]

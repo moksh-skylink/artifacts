@@ -1,0 +1,9 @@
+flowchart TD
+  Request[Agent request] --> Trace[Trace / correlation ID]
+  Trace --> Plan[Planning span]
+  Plan --> Model[Model call span]
+  Plan --> Tool[Tool execution span]
+  Tool --> Verify[Verification span]
+  Verify --> Result[Outcome]
+  Trace --> Metrics[Latency, tokens, cost, errors]
+  Trace --> Audit[Security audit events]

@@ -1,0 +1,11 @@
+flowchart TD
+  Call[Model tool request] --> Parse[Parse arguments]
+  Parse --> Schema[Validate tool schema]
+  Schema --> Scope[Validate workspace / target]
+  Scope --> Auth[Authorize operation]
+  Auth --> Approval{Approval required?}
+  Approval -- Yes --> Grant[Check exact approval grant]
+  Approval -- No --> Run[Execute]
+  Grant --> Run
+  Run --> Verify[Verify result]
+  Verify --> Audit[Audit and report]

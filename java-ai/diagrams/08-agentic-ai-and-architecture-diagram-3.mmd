@@ -1,0 +1,9 @@
+flowchart TD
+  User[User] --> Supervisor[Supervisor]
+  Supervisor --> CRM[CRM specialist]
+  Supervisor --> HR[HR specialist]
+  Supervisor --> Eng[Engineering specialist]
+  CRM --> Supervisor
+  HR --> Supervisor
+  Eng --> Supervisor
+  Supervisor --> Result[Verified consolidated result]

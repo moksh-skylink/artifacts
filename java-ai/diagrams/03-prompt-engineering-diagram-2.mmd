@@ -1,0 +1,7 @@
+flowchart LR
+  Draft[Draft prompt] --> Cases[Representative test cases]
+  Cases --> Eval[Evaluate quality and safety]
+  Eval --> Review[Review and version]
+  Review --> Deploy[Controlled release]
+  Deploy --> Monitor[Monitor production]
+  Monitor --> Cases

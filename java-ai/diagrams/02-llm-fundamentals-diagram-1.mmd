@@ -1,0 +1,7 @@
+flowchart LR
+  T[Text] --> Tok[Tokenizer]
+  Tok --> IDs[Token IDs]
+  IDs --> Model[LLM]
+  Model --> OutIDs[Output token IDs]
+  OutIDs --> Detok[Detokenizer]
+  Detok --> TextOut[Generated text]

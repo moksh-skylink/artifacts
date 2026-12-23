@@ -1,0 +1,5 @@
+flowchart TD
+  Runtime[Agent runtime] --> Port[Provider-independent model port]
+  Port --> OpenAI[OpenAI adapter]
+  Port --> Ollama[Ollama adapter]
+  Port --> Gemini[Gemini adapter]

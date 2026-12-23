@@ -1,0 +1,8 @@
+flowchart TD
+  Agent[Agent / workflow]
+  AI[AI Services]
+  Low[ChatModel, messages, memory, tools]
+  Provider[Provider integration]
+  Agent --> AI
+  AI --> Low
+  Low --> Provider

@@ -1,0 +1,9 @@
+flowchart LR
+  Request[Prompt request] --> A1[Memory advisor]
+  A1 --> A2[RAG advisor]
+  A2 --> A3[Guardrail advisor]
+  A3 --> Model[Chat model]
+  Model --> A3
+  A3 --> A2
+  A2 --> A1
+  A1 --> Response[Response]

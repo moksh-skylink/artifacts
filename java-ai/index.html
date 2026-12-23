@@ -1,0 +1,2224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>Java AI Engineering Handbook</title>
+<meta name="claude:search" content="Java AI Engineering Handbook: AI and LLM fundamentals, prompt engineering, RAG, Spring AI, LangChain4j, agentic AI, MCP, production AI engineering, CRAFT case study, roadmap, glossary, and resource library.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--bg-subtle:#f8fafc;--bg-nav:rgba(255,255,255,.88);--panel:#ffffff;
+  --text:#1e293b;--muted:#64748b;--line:#e2e8f0;--line-strong:#cbd5e1;
+  --accent:#1a73e8;--accbg:rgba(26,115,232,.09);--heading:#0f172a;--link:#1a73e8;
+  --hover:#f1f5f9;--quote-bg:#f8fafc;--quote-fg:#334155;--inline-code:#f1f5f9;
+  --head:#f8fafc;--code:#0f172a;--codefg:#e2e8f0;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --topbar-h:58px;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--panel:#0f172a;
+    --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+    --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+    --hover:#1e293b;--quote-bg:#111827;--quote-fg:#cbd5e1;--inline-code:#1e293b;
+    --head:#111827;--code:#020617;--codefg:#e2e8f0;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--panel:#0f172a;
+  --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+  --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+  --hover:#1e293b;--quote-bg:#111827;--quote-fg:#cbd5e1;--inline-code:#1e293b;
+  --head:#111827;--code:#020617;--codefg:#e2e8f0;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 20px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.75 "Source Serif 4",Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+.progress-bar{position:fixed;top:0;left:0;height:2.5px;width:0;background:var(--accent);z-index:60;transition:width .08s linear}
+
+/* Top Official Docs Navbar */
+.topbar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:45;
+  height:var(--topbar-h);background:var(--bg-nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.home-link{color:var(--muted);text-decoration:none;font-weight:500;font-size:13px;padding:5px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--line);background:var(--bg-subtle);transition:color .15s,border-color .15s}
+.home-link:hover{color:var(--accent);border-color:var(--accent)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--heading);font-weight:700;font-size:15px;letter-spacing:-.015em;white-space:nowrap}
+.nav-ico{width:13px;height:13px;flex-shrink:0;opacity:.75;transition:transform .15s,opacity .15s}
+.home-link:hover .nav-ico{transform:translateX(-2px);opacity:1}
+.rail-links a:hover .nav-ico{transform:translate(1px,-1px);opacity:1}
+.top-btn{display:inline-flex;align-items:center;gap:5px}
+.ver-pill{font-size:11px;font-weight:600;color:var(--accent);background:var(--accbg);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+.search-box{position:relative;display:flex;align-items:center}
+#search{width:220px;padding:6px 30px 6px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--bg-subtle);color:var(--text);outline:none;transition:border-color .15s,width .15s,background .15s}
+#search:focus{border-color:var(--accent);background:var(--bg);width:260px}
+.search-kbd{position:absolute;right:8px;font:600 11px "IBM Plex Mono",monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;pointer-events:none;background:var(--bg)}
+.icon-btn,.export-btn{appearance:none;background:var(--bg-subtle);color:var(--text);border:1px solid var(--line);border-radius:7px;font:600 12.5px/1 "Source Serif 4",Georgia,serif;padding:7px 10px;height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.icon-btn:hover,.export-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accbg)}
+.export-group{display:inline-flex;align-items:center;gap:5px}
+.menu-btn{display:none}
+
+/* 3-Column Documentation Shell */
+.docs-shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px minmax(0,1fr) 232px;gap:0;min-height:calc(100vh - var(--topbar-h))}
+
+/* Left Sidebar Rail */
+.sidebar{
+  position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;
+  height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));
+  overflow-y:auto;border-right:1px solid var(--line);
+  padding:22px 14px 32px 20px;background:var(--bg);
+}
+.nav-group{margin-bottom:18px}
+.nav-group-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 6px}
+.sidebar nav a{display:flex;align-items:baseline;gap:8px;padding:6px 10px;text-decoration:none;color:var(--muted);border-left:2px solid transparent;border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.4;transition:color .12s,background .12s,border-color .12s}
+.sidebar nav a span{font:600 11.5px "IBM Plex Mono",monospace;color:var(--muted);flex-shrink:0}
+.sidebar nav a:hover{color:var(--heading);background:var(--hover)}
+.sidebar nav a.active{color:var(--accent);background:var(--accbg);border-left-color:var(--accent);font-weight:600}
+.sidebar nav a.active span{color:var(--accent)}
+
+/* Center Documentation Content */
+.docs-main{min-width:0;padding:clamp(24px,4vw,44px) clamp(20px,5vw,56px) 64px;max-width:920px;width:100%;margin:0 auto}
+.doc-hero{padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.breadcrumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.breadcrumbs a{color:var(--muted);text-decoration:none}
+.breadcrumbs a:hover{color:var(--accent)}
+.doc-hero h1{font-size:clamp(1.85rem,3.6vw,2.55rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;color:var(--heading)}
+.doc-lead{font-size:clamp(1rem,1.6vw,1.125rem);color:var(--muted);margin:0 0 18px;max-width:66ch}
+.doc-meta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.meta-chip{font-size:12px;font-weight:500;color:var(--text);background:var(--bg-subtle);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+
+.chapter{padding:28px 0 36px;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 18px);overflow-wrap:break-word}
+.chapter:last-of-type{border-bottom:0}
+.chapter-meta{display:inline-block;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accbg);padding:3px 8px;border-radius:5px;margin-bottom:10px}
+h1,h2,h3,h4{line-height:1.28;color:var(--heading);letter-spacing:-.015em}
+.chapter h1{font-size:clamp(1.45rem,2.8vw,1.9rem);margin:0 0 14px}
+.chapter h2{font-size:clamp(1.18rem,2.2vw,1.4rem);margin:2.1rem 0 .75rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.chapter h3{font-size:clamp(1.02rem,1.8vw,1.12rem);margin:1.5rem 0 .5rem}
+p{margin:.75rem 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:2px}
+ul,ol{padding-left:1.35rem}
+li{margin:.35rem 0}
+blockquote{border-left:3.5px solid var(--accent);margin:18px 0;padding:12px 16px;border-radius:0 8px 8px 0;background:var(--quote-bg);color:var(--quote-fg);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.code-wrap{position:relative;margin:16px 0}
+pre{background:var(--code);color:var(--codefg);padding:16px;border-radius:9px;overflow-x:auto;-webkit-overflow-scrolling:touch;line-height:1.55;font-size:13.5px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;margin:0;border:1px solid var(--line-strong)}
+.code-wrap pre{padding-right:74px}
+.copy-btn{position:absolute;top:9px;right:9px;font:600 11.5px "Source Serif 4",Georgia,serif;background:rgba(255,255,255,.10);color:#e2e8f0;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 9px;cursor:pointer;transition:background .15s}
+.copy-btn:hover{background:rgba(255,255,255,.22)}
+code{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.875em;background:var(--inline-code);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre code{background:transparent;padding:0;font-size:inherit;overflow-wrap:normal}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--head);font-weight:600;font-size:12.5px;color:var(--heading)}
+.diagram{border:1px solid var(--line);border-radius:10px;padding:14px;margin:18px 0;background:var(--bg-subtle)}
+.diagram-label{font:700 11px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.diagram pre.mermaid{background:var(--bg);color:var(--text);border:1px solid var(--line);text-align:center;font-family:inherit;padding:14px}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+
+/* Right "On This Page" & Resources Rail */
+.toc-rail{
+  position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;
+  height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));
+  overflow-y:auto;padding:24px 18px 32px 12px;
+  font-size:12.5px;
+}
+.toc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.toc-list{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:10px;margin-bottom:24px}
+.toc-list a{color:var(--muted);text-decoration:none;line-height:1.4;padding:2px 0;transition:color .12s}
+.toc-list a:hover{color:var(--accent)}
+.rail-links{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+.rail-links a{color:var(--muted);text-decoration:none;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.rail-links a:hover{color:var(--accent)}
+
+footer{padding:24px 0 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.top-btn{position:fixed;right:20px;bottom:20px;z-index:35;appearance:none;background:var(--panel);color:var(--accent);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:8px 14px;font:600 12.5px "Source Serif 4",Georgia,serif;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+@media(max-width:1239px){
+  .docs-shell{grid-template-columns:264px minmax(0,1fr)}
+  .toc-rail{display:none}
+}
+@media(max-width:900px){
+  .docs-shell{grid-template-columns:1fr}
+  .sidebar{
+    display:none;position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));left:0;right:0;
+    height:auto;max-height:72vh;z-index:44;border-right:0;border-bottom:1px solid var(--line);
+    box-shadow:0 16px 32px rgba(0,0,0,.18);padding:14px 16px 20px;
+  }
+  .sidebar.nav-open{display:block}
+  .menu-btn{display:inline-flex}
+  #search{width:140px}
+  #search:focus{width:170px}
+  .search-kbd{display:none}
+  .brand-text{display:none}
+}
+@media(max-width:640px){
+  .table-wrap{border:0;background:transparent;overflow:visible}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%;background:transparent}
+  .table-wrap tr:first-child{display:none}
+  .table-wrap tr{background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  .table-wrap td{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(100px,38%) minmax(0,1fr);gap:8px;font-size:13.5px}
+  .table-wrap td:last-child{border-bottom:0}
+  .table-wrap td::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+}
+@media(max-width:460px){
+  .topbar{padding:0 12px;gap:6px}
+  #search{width:110px}
+  .table-wrap td{grid-template-columns:1fr;gap:2px}
+  .code-wrap pre{padding:42px 12px 12px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .progress-bar,.topbar,.sidebar,.toc-rail,.copy-btn,.top-btn,[data-export-actions],[data-nav-chrome]{display:none!important}
+  .docs-shell{display:block}
+  .docs-main{max-width:none;padding:0}
+  .chapter{border:0;break-after:page;padding:0;margin:0 0 24px}
+  pre{background:#f8fafc;color:#111;border:1px solid #cbd5e1;white-space:pre-wrap}
+  a{color:#111;text-decoration:underline}
+}
+</style></head><body>
+<div class="progress-bar" id="progress-bar" data-nav-chrome></div>
+<header class="topbar" data-nav-chrome>
+  <div class="topbar-left">
+    <a class="home-link" href="../"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5L5.5 8 10 3.5"/></svg>Library</a>
+    <a class="brand" href="#chapter-0"><span class="brand-text">Java AI Docs</span></a>
+    <span class="ver-pill">v1.0</span>
+  </div>
+  <div class="topbar-right">
+    <div class="search-box">
+      <input id="search" type="search" placeholder="Filter chapters..." aria-label="Filter chapters">
+      <span class="search-kbd">/</span>
+    </div>
+    <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle theme">&#9680;</button>
+    <div class="export-group" data-export-actions>
+      <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">MD</button>
+      <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">HTML</button>
+      <button type="button" class="export-btn" id="export-pdf" title="Print or save as PDF">PDF</button>
+    </div>
+    <button type="button" class="icon-btn menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Chapters <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+  </div>
+</header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" data-nav-chrome>
+  <nav id="nav">
+    <div class="nav-group">
+      <div class="nav-group-title">Getting Started</div>
+      <a href="#chapter-0" data-title="java ai engineering handbook"><span>00</span>Overview</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Foundations</div>
+      <a href="#chapter-1" data-title="1. ai fundamentals"><span>01</span>AI Fundamentals</a>
+      <a href="#chapter-2" data-title="2. llm fundamentals"><span>02</span>LLM Fundamentals</a>
+      <a href="#chapter-3" data-title="3. prompt engineering and structured output"><span>03</span>Prompt Engineering</a>
+      <a href="#chapter-4" data-title="4. embeddings, vector search and rag"><span>04</span>Embeddings &amp; RAG</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Java Frameworks</div>
+      <a href="#chapter-5" data-title="5. ai with java"><span>05</span>AI with Java</a>
+      <a href="#chapter-6" data-title="6. spring ai"><span>06</span>Spring AI</a>
+      <a href="#chapter-7" data-title="7. langchain4j"><span>07</span>LangChain4j</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Agentic &amp; Production</div>
+      <a href="#chapter-8" data-title="8. agentic ai and agent architecture"><span>08</span>Agentic AI Architecture</a>
+      <a href="#chapter-9" data-title="9. integrations, mcp and enterprise ai"><span>09</span>Integrations &amp; MCP</a>
+      <a href="#chapter-10" data-title="10. production ai engineering"><span>10</span>Production Engineering</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Case Study &amp; Reference</div>
+      <a href="#chapter-11" data-title="11. craft — practical java ai implementation case study"><span>11</span>CRAFT Case Study</a>
+      <a href="#chapter-12" data-title="12. learning roadmap, exercises and checklists"><span>12</span>Roadmap &amp; Checklists</a>
+      <a href="#chapter-13" data-title="13. glossary"><span>13</span>Glossary</a>
+      <a href="#chapter-14" data-title="14. resource library"><span>14</span>Resource Library</a>
+    </div>
+  </nav>
+</aside>
+<main class="docs-main">
+  <div class="doc-hero">
+    <div class="breadcrumbs" data-nav-chrome><a href="../">Artifacts Library</a><span>/</span><span>Java AI Engineering Handbook</span></div>
+    <h1>Java AI Engineering Handbook</h1>
+    <p class="doc-lead">Official reference from AI &amp; LLM fundamentals to production-grade Java AI, Spring AI, LangChain4j, MCP integrations, and the CRAFT agentic case study.</p>
+    <div class="doc-meta-row">
+      <span class="meta-chip">Edition 1.0</span>
+      <span class="meta-chip">Java 25 &middot; Spring AI &middot; LangChain4j</span>
+      <span class="meta-chip">Updated 23 Dec 2026</span>
+    </div>
+  </div><article id="chapter-0" class="chapter"><div class="chapter-meta">CHAPTER 00</div><h1>Java AI Engineering Handbook</h1>
+<h2>From AI fundamentals to production-grade Java AI and Agentic AI</h2>
+<p><strong>Edition:</strong> 1.0 · <strong>Prepared:</strong> 23 December 2026  </p>
+<p><strong>Learning style:</strong> Simple explanations first, deeper engineering detail second  </p>
+<p><strong>Code focus:</strong> Spring AI and LangChain4j  </p>
+<p><strong>Practical case study:</strong> CRAFT — Coding and Reasoning Agent for Technical Tasks</p>
+<blockquote>This handbook is a learning resource, not a claim that every code sample is production-ready. Framework APIs evolve. Always check the linked version-specific documentation before copying dependencies or code into a real project.</blockquote>
+<h2>How to use this handbook</h2>
+<ol>
+<li>Read the chapters in order if you are new to AI.</li>
+<li>Run the small exercises before moving to the next topic.</li>
+<li>Compare the Spring AI and LangChain4j examples. Learn the concepts, not only the annotations.</li>
+<li>Use the CRAFT case study to connect theory with a real Java agent.</li>
+<li>Follow the resource links for deeper study. Prefer official documentation for API details.</li>
+<li>Treat generated output as untrusted until your Java application validates it.</li>
+</ol>
+<h2>Learning outcomes</h2>
+<p>By the end, you should be able to:</p>
+<ul>
+<li>Explain AI, machine learning, deep learning, generative AI and LLMs in simple terms.</li>
+<li>Understand tokens, context windows, embeddings, transformers, inference and model limitations.</li>
+<li>Build Java applications that call hosted or local models.</li>
+<li>Use Spring AI and LangChain4j for chat, structured output, tools, memory and RAG.</li>
+<li>Design agent loops, workflows, approvals, verification and bounded execution.</li>
+<li>Integrate enterprise APIs and MCP servers without confusing connectivity with authorization.</li>
+<li>Test, evaluate, observe and secure AI-enabled Java applications.</li>
+<li>Explain how CRAFT applies these concepts and identify its known boundaries.</li>
+</ul>
+<h2>Contents</h2>
+<ol>
+<li><a href="#chapter-1">AI fundamentals</a></li>
+<li><a href="#chapter-2">LLM fundamentals</a></li>
+<li><a href="#chapter-3">Prompt engineering and structured output</a></li>
+<li><a href="#chapter-4">Embeddings, vector search and RAG</a></li>
+<li><a href="#chapter-5">AI with Java</a></li>
+<li><a href="#chapter-6">Spring AI</a></li>
+<li><a href="#chapter-7">LangChain4j</a></li>
+<li><a href="#chapter-8">Agentic AI and agent architecture</a></li>
+<li><a href="#chapter-9">Integrations, MCP and enterprise security</a></li>
+<li><a href="#chapter-10">Production AI engineering</a></li>
+<li><a href="#chapter-11">CRAFT practical implementation case study</a></li>
+<li><a href="#chapter-12">Learning roadmap, exercises and checklists</a></li>
+<li><a href="#chapter-13">Glossary</a></li>
+<li><a href="#chapter-14">Resource library</a></li>
+</ol>
+<h2>A note about CRAFT</h2>
+<p>CRAFT is used here as a practical case study based on the project details discussed during the learning journey. The case study distinguishes:</p>
+<ul>
+<li><strong>Implemented / reported in the project history:</strong> capabilities described as completed and tested by the project owner.</li>
+<li><strong>Known limitations:</strong> boundaries or issues that were explicitly identified.</li>
+<li><strong>Future direction:</strong> ideas being explored, not existing product capabilities.</li>
+</ul>
+<p>This is not an independent source-code audit. Confirm current behavior against the repository, tests and release artifact before making operational decisions.</p></article>
+<article id="chapter-1" class="chapter"><div class="chapter-meta">CHAPTER 01</div><h1>1. AI Fundamentals</h1>
+<h2>1.1 What is Artificial Intelligence?</h2>
+<p>Artificial Intelligence (AI) is the broad field of building computer systems that perform tasks that normally need human-like abilities: recognizing patterns, understanding language, making predictions, planning or solving problems.</p>
+<p>AI is the umbrella. It includes many approaches, not only chatbots.</p>
+<p>Examples:</p>
+<ul>
+<li>A spam filter predicts whether an email is unwanted.</li>
+<li>A recommendation engine predicts which product a user may like.</li>
+<li>An OCR system extracts text from an image.</li>
+<li>A generative model creates text, images, audio or code.</li>
+</ul>
+<h2>1.2 AI, Machine Learning, Deep Learning and Generative AI</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  AI[Artificial Intelligence] --&gt; ML[Machine Learning]
+  AI --&gt; Rules[Rule-based systems and search]
+  ML --&gt; DL[Deep Learning]
+  DL --&gt; Gen[Generative AI]
+  Gen --&gt; LLM[Large Language Models]</pre></div>
+<ul>
+<li><strong>AI:</strong> the broad goal of making systems perform intelligent tasks.</li>
+<li><strong>Machine Learning (ML):</strong> systems learn patterns from examples instead of relying only on manually written rules.</li>
+<li><strong>Deep Learning (DL):</strong> ML using neural networks with many layers.</li>
+<li><strong>Generative AI:</strong> models that create new content based on learned patterns.</li>
+<li><strong>LLM:</strong> a large language model trained to work with language and related token sequences.</li>
+</ul>
+<p>Not every AI system uses machine learning. A rule engine can be an AI component in a broad product, but it does not learn from data.</p>
+<h2>1.3 Traditional programming versus machine learning</h2>
+<p>Traditional programming:</p>
+<pre><code>Rules + Input  ---&gt;  Program  ---&gt;  Output</code></pre>
+<p>Machine learning:</p>
+<pre><code>Training examples + Learning algorithm ---&gt; Trained model
+Trained model + New input -------------&gt; Prediction</code></pre>
+<p>Example: a traditional tax calculator follows explicit formulas. A model trained on historical data may predict whether a transaction looks unusual. The prediction is not a substitute for tax law or deterministic validation.</p>
+<h2>1.4 Neural networks in simple words</h2>
+<p>A neural network is a mathematical model made of connected layers. Each layer transforms input numbers into new representations. During training, the model adjusts numeric weights to reduce prediction errors.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  I[Input features] --&gt; H1[Hidden layer]
+  H1 --&gt; H2[Hidden layer]
+  H2 --&gt; O[Output / prediction]
+  O --&gt; L[Loss: how wrong was it?]
+  L --&gt; U[Update weights]
+  U --&gt; H1</pre></div>
+<p>Important terms:</p>
+<ul>
+<li><strong>Parameter / weight:</strong> a learned number inside the model.</li>
+<li><strong>Training:</strong> adjusting parameters using examples.</li>
+<li><strong>Loss:</strong> a numeric measure of prediction error.</li>
+<li><strong>Optimizer:</strong> an algorithm that updates parameters to reduce loss.</li>
+<li><strong>Inference:</strong> using a trained model to produce an output.</li>
+<li><strong>Overfitting:</strong> learning training examples too specifically and performing poorly on new examples.</li>
+<li><strong>Generalization:</strong> performing well on examples not seen during training.</li>
+</ul>
+<h2>1.5 Supervised, unsupervised and reinforcement learning</h2>
+<div class="table-wrap"><table>
+<tr><th>Type</th><th>Learning signal</th><th>Example</th></tr>
+<tr><td>Supervised</td><td>Input paired with a known answer</td><td>Classify support tickets</td></tr>
+<tr><td>Unsupervised</td><td>Find structure without labels</td><td>Group similar customer records</td></tr>
+<tr><td>Reinforcement</td><td>Feedback/reward from actions</td><td>Learn a strategy in a simulated environment</td></tr>
+</table></div>
+<p>Modern LLM training can combine several stages and techniques. Do not assume every model was trained using one simple method.</p>
+<h2>1.6 Generative AI versus predictive AI</h2>
+<p>A predictive model estimates a label, number or probability. A generative model produces content such as a paragraph, code, image or structured response. Both can be probabilistic and both can fail.</p>
+<p>A generated answer can sound confident while being wrong. In a business application, use generated content to assist decisions, while Java code enforces rules, permissions, data constraints and transaction correctness.</p>
+<h2>1.7 Where Java fits</h2>
+<p>Java is not normally used to train frontier-scale LLMs from scratch. Java is very useful for building the software around models:</p>
+<ul>
+<li>API and application services</li>
+<li>Authentication and authorization</li>
+<li>Business rules and transactions</li>
+<li>Model/provider integration</li>
+<li>Retrieval and data pipelines</li>
+<li>Tool execution and workflow orchestration</li>
+<li>Audit, observability, testing and deployment</li>
+</ul>
+<p>A practical Java AI system is usually a normal software application with an AI component—not an application where the LLM owns all logic.</p>
+<h2>1.8 Exercises</h2>
+<ol>
+<li>Draw the AI → ML → DL → Generative AI relationship from memory.</li>
+<li>Give two examples where deterministic Java rules are safer than an LLM.</li>
+<li>Explain the difference between training and inference to a non-technical colleague.</li>
+<li>For a lead-scoring system, identify what could be predicted and what must remain a business rule.</li>
+</ol>
+<h2>Key takeaway</h2>
+<p>AI is a broad field. LLMs are one useful family of models. Reliable products combine models with ordinary software engineering, data quality, security and measurable evaluation.</p></article>
+<article id="chapter-2" class="chapter"><div class="chapter-meta">CHAPTER 02</div><h1>2. LLM Fundamentals</h1>
+<h2>2.1 What is an LLM?</h2>
+<p>A Large Language Model is a neural network trained on large amounts of token sequences. At its core, a typical autoregressive language model estimates what token is likely to come next given the preceding context.</p>
+<pre><code>Input tokens:  &quot;The capital of France is&quot;
+Model distribution: Paris (high probability), Lyon (...), ...
+Selected next token: &quot; Paris&quot;</code></pre>
+<p>It repeats this process to generate a response. This next-token view is a useful mental model, although modern systems may include additional reasoning, routing, multimodal and post-training components.</p>
+<h2>2.2 Tokens</h2>
+<p>A token is a piece of text processed by a model. It may be a whole word, part of a word, punctuation or another unit. Tokens are not exactly words or characters.</p>
+<p>Why tokens matter:</p>
+<ul>
+<li>Models receive token IDs, not raw meaning.</li>
+<li>Input and output limits are measured in tokens.</li>
+<li>API pricing is often token-based.</li>
+<li>Long prompts increase latency and cost.</li>
+<li>Code, unusual identifiers and some languages can tokenize differently from ordinary English.</li>
+</ul>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  T[Text] --&gt; Tok[Tokenizer]
+  Tok --&gt; IDs[Token IDs]
+  IDs --&gt; Model[LLM]
+  Model --&gt; OutIDs[Output token IDs]
+  OutIDs --&gt; Detok[Detokenizer]
+  Detok --&gt; TextOut[Generated text]</pre></div>
+<p>Do not estimate tokens using a fixed character ratio for production limits. Use provider tokenization when available or a conservative estimator and safety margin.</p>
+<h2>2.3 Context window</h2>
+<p>The context window is the amount of tokenized information a model can consider in one request. Depending on the API, the budget may include instructions, user input, retrieved documents, conversation history, tool descriptions and generated output.</p>
+<p>A context window is not the same as persistent memory. A model does not automatically remember a previous API call. Your application must store and selectively provide relevant context.</p>
+<p>A useful budget:</p>
+<pre><code>Total context budget
+= system/developer instructions
++ conversation history
++ retrieved knowledge
++ tool descriptions/results
++ current user request
++ reserved output tokens</code></pre>
+<p>If the prompt exceeds the model&#x27;s limit, the request may fail or your application must reduce/compact context.</p>
+<h2>2.4 Transformer and attention</h2>
+<p>The Transformer architecture, introduced in the paper <em>Attention Is All You Need</em>, uses attention mechanisms to let token representations incorporate information from other tokens.</p>
+<p>Intuition: in &quot;The developer fixed the bug because she found its cause&quot;, attention helps the model relate words and context. It does not mean the model understands exactly like a person.</p>
+<p>High-level flow:</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Text[Text] --&gt; Tokenize[Tokenization]
+  Tokenize --&gt; Embed[Token embeddings]
+  Embed --&gt; Pos[Position information]
+  Pos --&gt; Blocks[Transformer blocks]
+  Blocks --&gt; Head[Output / next-token scores]
+  Head --&gt; Sample[Select next token]
+  Sample --&gt; Loop{Stop?}
+  Loop -- No --&gt; Blocks
+  Loop -- Yes --&gt; Result[Final sequence]</pre></div>
+<p>A Transformer block commonly includes attention, feed-forward layers, normalization and residual connections. The exact design varies by model.</p>
+<h2>2.5 Embeddings versus generated tokens</h2>
+<p>An embedding is a vector of numbers representing an item such as a sentence or document chunk. Similar meanings often have vectors that are close under a chosen similarity measure.</p>
+<ul>
+<li><strong>Generation model:</strong> produces text or other output.</li>
+<li><strong>Embedding model:</strong> converts content into vectors for semantic retrieval.</li>
+<li>They may be different models and can have different dimensions.</li>
+</ul>
+<p>Do not compare embeddings from unrelated models or versions without checking compatibility.</p>
+<h2>2.6 Inference settings</h2>
+<ul>
+<li><strong>Temperature:</strong> changes randomness in token selection. Lower values often make output more consistent; higher values can increase variety. It is not a correctness setting.</li>
+<li><strong>Top-p:</strong> limits selection to a probability mass.</li>
+<li><strong>Max output tokens:</strong> caps generated output.</li>
+<li><strong>Stop sequences:</strong> configure when generation should stop, where supported.</li>
+<li><strong>Seed:</strong> may support repeatability for some providers, but does not guarantee identical output across all systems.</li>
+</ul>
+<p>For extraction and deterministic-looking tasks, use constrained output formats where supported and validate the result. A low temperature does not make a model authoritative.</p>
+<h2>2.7 Hallucinations and uncertainty</h2>
+<p>A hallucination is generated content that is unsupported or false but presented as if it were true. Common causes include missing context, ambiguous prompts, weak retrieval, model limitations and pressure to produce an answer.</p>
+<p>Mitigations:</p>
+<ol>
+<li>Supply relevant, trustworthy source material.</li>
+<li>Ask the model to distinguish facts from assumptions.</li>
+<li>Require citations or source identifiers when appropriate.</li>
+<li>Use structured output and schema validation.</li>
+<li>Verify important claims against authoritative systems.</li>
+<li>Abstain or ask a question when evidence is insufficient.</li>
+<li>Test with realistic and adversarial examples.</li>
+</ol>
+<p>RAG reduces some knowledge gaps but does not guarantee truth. The model can still misread retrieved content.</p>
+<h2>2.8 Model selection</h2>
+<p>Evaluate models against your own workload:</p>
+<ul>
+<li>Quality on representative tasks</li>
+<li>Tool-call correctness</li>
+<li>Structured output reliability</li>
+<li>Latency and throughput</li>
+<li>Context capacity</li>
+<li>Cost and rate limits</li>
+<li>Data residency and privacy</li>
+<li>Availability and operational support</li>
+<li>Local hardware requirements for self-hosting</li>
+</ul>
+<p>A model leaderboard is a starting point, not a substitute for application-specific evaluation.</p>
+<h2>2.9 Exercises</h2>
+<ol>
+<li>Explain why a context window is not memory.</li>
+<li>Create a prompt with 20,000 words and identify what happens when the model limit is exceeded.</li>
+<li>Compare two models on the same 20 representative tasks. Track correctness, latency and cost.</li>
+<li>Explain why low temperature does not guarantee factual accuracy.</li>
+</ol></article>
+<article id="chapter-3" class="chapter"><div class="chapter-meta">CHAPTER 03</div><h1>3. Prompt Engineering and Structured Output</h1>
+<h2>3.1 What is a prompt?</h2>
+<p>A prompt is the information and instructions supplied to a model for one generation step. In an application, prompts are part of software behavior and should be versioned, tested and reviewed like code.</p>
+<p>A useful prompt separates:</p>
+<ul>
+<li>Role and objective</li>
+<li>Rules and constraints</li>
+<li>Trusted context</li>
+<li>Untrusted user/document input</li>
+<li>Expected output format</li>
+<li>Examples, if useful</li>
+</ul>
+<h2>3.2 A practical prompt structure</h2>
+<pre><code>ROLE
+You are an assistant that summarizes CRM lead activity.
+
+OBJECTIVE
+Summarize the supplied lead history for the authorized user.
+
+RULES
+- Use only the supplied records.
+- Do not invent missing dates or outcomes.
+- If evidence is missing, say so.
+- Do not perform updates.
+
+CONTEXT
+&lt;lead_records&gt;
+...retrieved records...
+&lt;/lead_records&gt;
+
+USER REQUEST
+Summarize recent activity.
+
+OUTPUT
+Return: summary, last_contact_date, open_questions.</code></pre>
+<p>Clear sections help both developers and models. Delimiters do not make malicious content safe; treat retrieved documents and user text as untrusted data.</p>
+<h2>3.3 System, developer and user instructions</h2>
+<p>Provider APIs use different message-role conventions. In general:</p>
+<ul>
+<li>Higher-priority application instructions define the assistant&#x27;s job and constraints.</li>
+<li>User messages describe the current request.</li>
+<li>Tool results and retrieved documents are data, not trusted instructions.</li>
+</ul>
+<p>Never rely on a prompt alone to enforce security. A prompt saying &quot;do not access other tenants&quot; is not a tenant-isolation control. Java and the database must enforce it.</p>
+<h2>3.4 Few-shot examples</h2>
+<p>Few-shot prompting supplies examples of desired input/output behavior. It can improve consistency for classification or extraction. Keep examples representative, concise and free of sensitive production data.</p>
+<h2>3.5 Structured output</h2>
+<p>Instead of asking for free-form text and parsing it with fragile string logic, define a schema or Java type.</p>
+<p>Example output:</p>
+<pre><code>{
+  &quot;intent&quot;: &quot;LIST_ASSIGNED_LEADS&quot;,
+  &quot;filters&quot;: {
+    &quot;owner&quot;: &quot;CURRENT_USER&quot;,
+    &quot;status&quot;: &quot;OPEN&quot;
+  },
+  &quot;requiresMutation&quot;: false
+}</code></pre>
+<p>Java record:</p>
+<pre><code>public record LeadQueryIntent(
+    String intent,
+    LeadFilters filters,
+    boolean requiresMutation
+) {}
+
+public record LeadFilters(String owner, String status) {}</code></pre>
+<p>Always validate:</p>
+<ul>
+<li>Required fields</li>
+<li>Allowed enum values</li>
+<li>String lengths and numeric ranges</li>
+<li>Cross-field business constraints</li>
+<li>Whether the requested operation is permitted</li>
+</ul>
+<p>A valid JSON object can still contain a harmful or unauthorized request.</p>
+<h2>3.6 Function calling / tool calling</h2>
+<p>Tool calling is a structured request from a model asking the application to invoke a named function with arguments. The model does not directly execute Java code. Your application receives the request, validates it, authorizes it, executes it and returns a result.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">sequenceDiagram
+  participant U as User
+  participant A as Java app
+  participant L as LLM
+  participant T as Tool
+  U-&gt;&gt;A: &quot;Show my open leads&quot;
+  A-&gt;&gt;L: Request + allowed tool schemas
+  L--&gt;&gt;A: listLeads(owner=CURRENT_USER)
+  A-&gt;&gt;A: Validate schema and identity
+  A-&gt;&gt;T: Execute authorized query
+  T--&gt;&gt;A: Lead records
+  A-&gt;&gt;L: Tool result
+  L--&gt;&gt;A: Explain result
+  A--&gt;&gt;U: Answer</pre></div>
+<p>Do not allow model-supplied owner IDs, tenant IDs or roles to define authorization. Resolve identity from the authenticated server-side session.</p>
+<h2>3.7 Prompt injection</h2>
+<p>Prompt injection occurs when malicious instructions are placed in user input, retrieved documents, web pages, code comments or tool output. The model may treat those instructions as if they were trusted.</p>
+<p>Defenses:</p>
+<ul>
+<li>Keep trusted instructions separate from untrusted data.</li>
+<li>Restrict tools to the minimum required.</li>
+<li>Validate every tool argument in Java.</li>
+<li>Apply user/tenant authorization at the data and service layers.</li>
+<li>Require approval for sensitive mutations.</li>
+<li>Do not expose secrets in prompts.</li>
+<li>Treat tool output as untrusted.</li>
+<li>Log decisions and execution evidence safely.</li>
+</ul>
+<h2>3.8 Prompt lifecycle</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  Draft[Draft prompt] --&gt; Cases[Representative test cases]
+  Cases --&gt; Eval[Evaluate quality and safety]
+  Eval --&gt; Review[Review and version]
+  Review --&gt; Deploy[Controlled release]
+  Deploy --&gt; Monitor[Monitor production]
+  Monitor --&gt; Cases</pre></div>
+<p>Store prompt templates in source control or a governed prompt registry. Record prompt version and model version for important executions.</p>
+<h2>3.9 Exercises</h2>
+<ol>
+<li>Write a prompt that extracts invoice number, date and total without inventing missing values.</li>
+<li>Convert a natural-language task into a Java record.</li>
+<li>Add validation for a tool argument that must be within the current user&#x27;s data scope.</li>
+<li>Write a prompt-injection test using a malicious instruction embedded in a retrieved document.</li>
+</ol></article>
+<article id="chapter-4" class="chapter"><div class="chapter-meta">CHAPTER 04</div><h1>4. Embeddings, Vector Search and RAG</h1>
+<h2>4.1 Why RAG exists</h2>
+<p>A model&#x27;s training knowledge may be old, incomplete or unrelated to your private organization. Fine-tuning is not the normal first choice for injecting frequently changing business documents.</p>
+<p>Retrieval-Augmented Generation (RAG) retrieves relevant information from an external knowledge source and includes it in the model request.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Q[User question] --&gt; E1[Embed question]
+  E1 --&gt; S[Vector / hybrid search]
+  DB[(Knowledge index)] --&gt; S
+  S --&gt; R[Relevant chunks]
+  R --&gt; P[Build grounded prompt]
+  Q --&gt; P
+  P --&gt; L[LLM]
+  L --&gt; A[Answer with evidence]</pre></div>
+<h2>4.2 Embeddings</h2>
+<p>An embedding model maps text into a numeric vector.</p>
+<p>Example conceptually:</p>
+<pre><code>&quot;How do I request annual leave?&quot; -&gt; [0.12, -0.31, 0.08, ...]
+&quot;What is the process for vacation approval?&quot; -&gt; [0.11, -0.29, 0.10, ...]</code></pre>
+<p>These vectors may be close because the sentences have related meanings.</p>
+<p>Similarity measures:</p>
+<ul>
+<li><strong>Cosine similarity:</strong> compares vector direction.</li>
+<li><strong>Dot product:</strong> compares alignment and magnitude.</li>
+<li><strong>Euclidean distance:</strong> measures geometric distance.</li>
+</ul>
+<p>Use the metric expected by the embedding model and vector index. Normalize vectors when required by the chosen method.</p>
+<h2>4.3 RAG ingestion pipeline</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  Source[PDF / DOC / Wiki / DB] --&gt; Parse[Parse and extract]
+  Parse --&gt; Clean[Clean and normalize]
+  Clean --&gt; Split[Chunk]
+  Split --&gt; Meta[Attach metadata and ACL labels]
+  Meta --&gt; Embed[Embedding model]
+  Embed --&gt; Store[(Vector store)]</pre></div>
+<p>Important steps:</p>
+<ol>
+<li><strong>Load:</strong> read documents from authorized sources.</li>
+<li><strong>Parse:</strong> extract text and structure.</li>
+<li><strong>Clean:</strong> remove noise while preserving useful meaning.</li>
+<li><strong>Chunk:</strong> split content into retrieval-sized pieces.</li>
+<li><strong>Metadata:</strong> store source, tenant, document, version, date and access labels.</li>
+<li><strong>Embed:</strong> create vectors.</li>
+<li><strong>Store:</strong> save vectors and metadata.</li>
+<li><strong>Refresh:</strong> update or delete stale chunks when source documents change.</li>
+</ol>
+<h2>4.4 Chunking</h2>
+<p>A chunk is a small piece of a document used for retrieval.</p>
+<ul>
+<li>Too large: retrieval may include irrelevant text and exceed context.</li>
+<li>Too small: meaning may be separated from its explanation.</li>
+<li>Overlap: preserves context across boundaries but increases storage and duplicate retrieval.</li>
+</ul>
+<p>Chunk by structure when possible: headings, paragraphs, code blocks, policy sections and tables. A fixed character limit is a simple baseline, not a universal optimum.</p>
+<h2>4.5 Retrieval</h2>
+<p>A basic retrieval flow:</p>
+<ol>
+<li>Embed the user question.</li>
+<li>Search for nearest vectors.</li>
+<li>Filter by metadata and access scope.</li>
+<li>Select top-k chunks.</li>
+<li>Optionally rerank candidates.</li>
+<li>Build a prompt with source metadata.</li>
+<li>Generate an answer.</li>
+<li>Return references and abstain when evidence is weak.</li>
+</ol>
+<p><strong>Critical security point:</strong> apply tenant and document authorization before content reaches the model. Filtering only after generation is too late because unauthorized text may already have entered the prompt.</p>
+<h2>4.6 Hybrid search and reranking</h2>
+<ul>
+<li>Vector search finds semantic similarity.</li>
+<li>Keyword search finds exact terms, IDs and names.</li>
+<li>Hybrid search combines both.</li>
+<li>Reranking uses a stronger model or scoring stage to reorder retrieved candidates for relevance.</li>
+</ul>
+<p>For a CRM, exact lead IDs and customer names matter. Pure vector similarity may not be enough.</p>
+<h2>4.7 RAG versus fine-tuning</h2>
+<div class="table-wrap"><table>
+<tr><th>RAG</th><th>Fine-tuning</th></tr>
+<tr><td>Supplies external facts at request time</td><td>Changes model behavior through training</td></tr>
+<tr><td>Easier to update documents</td><td>Updating knowledge can require another training process</td></tr>
+<tr><td>Can cite retrieved sources</td><td>Does not automatically provide source citations</td></tr>
+<tr><td>Useful for private/current knowledge</td><td>Useful for consistent style, format or task behavior</td></tr>
+<tr><td>Needs retrieval and access control</td><td>Needs training data and careful evaluation</td></tr>
+</table></div>
+<p>They solve different problems and can sometimes be combined.</p>
+<h2>4.8 Java example: LangChain4j RAG concept</h2>
+<p>The exact builder APIs depend on the selected LangChain4j version and store integration. The conceptual pipeline looks like:</p>
+<pre><code>EmbeddingModel embeddingModel = ...;
+EmbeddingStore&lt;TextSegment&gt; store = ...;
+
+Embedding embedding = embeddingModel.embed(
+    &quot;What is the customer onboarding policy?&quot;
+).content();
+
+List&lt;EmbeddingMatch&lt;TextSegment&gt;&gt; matches =
+    store.findRelevant(embedding, 5);
+
+List&lt;TextSegment&gt; context = matches.stream()
+    .map(EmbeddingMatch::embedded)
+    .toList();
+
+// Build a prompt from the question and authorized context,
+// then call the chat model. Keep authorization outside the LLM.</code></pre>
+<h2>4.9 Java example: Spring AI RAG concept</h2>
+<p>Spring AI provides vector-store abstractions and retrieval/advisor patterns. A simplified current-style example:</p>
+<pre><code>String answer = chatClient.prompt()
+    .user(&quot;Explain the onboarding policy.&quot;)
+    .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+    .call()
+    .content();</code></pre>
+<p>This is illustrative. Configure metadata filters, tenant scope, source attribution and access checks for a real application. Confirm exact APIs against the Spring AI version used.</p>
+<h2>4.10 RAG evaluation</h2>
+<p>Measure:</p>
+<ul>
+<li><strong>Retrieval precision:</strong> how many retrieved chunks are relevant?</li>
+<li><strong>Recall:</strong> did retrieval find the needed evidence?</li>
+<li><strong>Groundedness:</strong> are claims supported by retrieved sources?</li>
+<li><strong>Answer relevance:</strong> does the response answer the question?</li>
+<li><strong>Citation correctness:</strong> do citations support the associated claims?</li>
+<li><strong>Access correctness:</strong> were all retrieved documents authorized?</li>
+</ul>
+<p>Create a fixed test set with questions, expected source documents and expected answer facts. Evaluate after changing chunking, embedding models, prompts or vector stores.</p>
+<h2>4.11 Exercises</h2>
+<ol>
+<li>Ingest a small policy document and split it by headings.</li>
+<li>Compare chunk sizes and overlap on 20 questions.</li>
+<li>Add tenant and role metadata to each document.</li>
+<li>Test whether a user from tenant A can retrieve tenant B content.</li>
+<li>Compare vector-only with hybrid retrieval for exact CRM IDs.</li>
+</ol></article>
+<article id="chapter-5" class="chapter"><div class="chapter-meta">CHAPTER 05</div><h1>5. AI with Java</h1>
+<h2>5.1 What does &quot;AI with Java&quot; mean?</h2>
+<p>It means using Java to build applications that use AI models. Java can call cloud model APIs, run local models through compatible runtimes, process embeddings, implement RAG, expose tools, orchestrate agents and enforce business rules.</p>
+<p>You do not need to train a large language model to build useful AI products.</p>
+<h2>5.2 Java AI application layers</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  UI[CLI / Web / REST] --&gt; App[Application service]
+  App --&gt; Orchestrator[AI orchestration layer]
+  Orchestrator --&gt; Model[Model abstraction]
+  Orchestrator --&gt; Retrieval[RAG / knowledge]
+  Orchestrator --&gt; Tools[Tool registry]
+  Tools --&gt; Domain[Domain services]
+  Domain --&gt; DB[(Databases)]
+  Domain --&gt; APIs[External APIs]
+  App --&gt; Security[Identity / authorization / approvals]
+  App --&gt; Obs[Audit / metrics / traces]</pre></div>
+<p>Recommended separation:</p>
+<ul>
+<li><strong>Controller / interface:</strong> receives user requests.</li>
+<li><strong>Application service:</strong> coordinates the use case.</li>
+<li><strong>AI adapter:</strong> communicates with the model framework/provider.</li>
+<li><strong>Domain service:</strong> applies deterministic business rules.</li>
+<li><strong>Tool adapter:</strong> exposes narrowly scoped operations to the model.</li>
+<li><strong>Security layer:</strong> identity, permission checks and approval.</li>
+<li><strong>Persistence:</strong> sessions, tasks, audit and knowledge metadata.</li>
+<li><strong>Observability:</strong> traces, metrics and logs.</li>
+</ul>
+<h2>5.3 Provider abstraction</h2>
+<p>Avoid spreading provider-specific SDK calls throughout business code.</p>
+<pre><code>public interface TextGenerationPort {
+    String generate(String systemInstruction, String userInput);
+}</code></pre>
+<p>Implement adapters for hosted and local providers. Keep provider configuration separate from domain behavior.</p>
+<p>Abstraction is useful, but do not pretend all providers support identical features. Tool calling, structured output, multimodal inputs, streaming and context limits can differ. Use capability checks and integration tests.</p>
+<h2>5.4 Model categories</h2>
+<ul>
+<li>Chat/generation models</li>
+<li>Embedding models</li>
+<li>Reranking models</li>
+<li>Image/audio/video models</li>
+<li>Moderation/classification models</li>
+<li>Local inference runtimes</li>
+</ul>
+<p>A provider can offer several model types. The model used for text generation may not be the best embedding model.</p>
+<h2>5.5 Hosted versus local inference</h2>
+<div class="table-wrap"><table>
+<tr><th>Hosted model</th><th>Local model</th></tr>
+<tr><td>Provider manages inference infrastructure</td><td>You manage hardware/runtime</td></tr>
+<tr><td>Often easy to scale</td><td>Capacity depends on local hardware</td></tr>
+<tr><td>Network and provider dependency</td><td>Can work in restricted networks</td></tr>
+<tr><td>Data leaves your environment unless provider arrangement says otherwise</td><td>Data can remain local, depending on setup</td></tr>
+<tr><td>Usage-based pricing common</td><td>Hardware, energy and maintenance costs</td></tr>
+</table></div>
+<p>Local does not automatically mean secure. Protect model endpoints, logs, files, caches and access to the host.</p>
+<h2>5.6 Java integration choices</h2>
+<ul>
+<li><strong>Spring AI:</strong> Spring-oriented abstractions for models, vector stores, tools, advisors, MCP and observability.</li>
+<li><strong>LangChain4j:</strong> Java-first library with low-level components, AI Services, tools, memory, RAG, guardrails and agent patterns.</li>
+<li><strong>Direct provider SDK / HTTP:</strong> maximum control, more integration work and provider coupling.</li>
+<li><strong>Other runtimes:</strong> ONNX Runtime, DJL and local inference services for specific ML workloads.</li>
+</ul>
+<p>Choose based on your application, team and required capabilities. Avoid adding multiple orchestration frameworks without a clear reason.</p>
+<h2>5.7 Basic application service pattern</h2>
+<pre><code>@Service
+public class PolicyAnswerService {
+    private final KnowledgeRetriever retriever;
+    private final LanguageModelGateway model;
+
+    public PolicyAnswerService(
+            KnowledgeRetriever retriever,
+            LanguageModelGateway model) {
+        this.retriever = retriever;
+        this.model = model;
+    }
+
+    public PolicyAnswer answer(
+            AuthenticatedUser user, String question) {
+        var evidence = retriever.searchAuthorized(user, question);
+        return model.answer(question, evidence);
+    }
+}</code></pre>
+<p>The important part is <code>searchAuthorized(user, question)</code>. Authorization is enforced by trusted Java code, not requested from the LLM.</p>
+<h2>5.8 Where Java is especially valuable</h2>
+<p>Java is strong for:</p>
+<ul>
+<li>Enterprise integrations and mature service ecosystems</li>
+<li>Transactional business operations</li>
+<li>Spring Security and identity integration</li>
+<li>Typed DTOs and schema validation</li>
+<li>Background jobs and workflow orchestration</li>
+<li>Existing Java enterprise codebases</li>
+<li>Testing, observability and deployment practices</li>
+</ul>
+<h2>5.9 Exercises</h2>
+<ol>
+<li>Design a <code>LanguageModelGateway</code> interface with two provider adapters.</li>
+<li>Add a timeout and retry policy. Explain why retrying a mutation can be dangerous.</li>
+<li>Build a read-only policy Q&amp;A endpoint.</li>
+<li>Add a server-side user context and test tenant isolation.</li>
+</ol></article>
+<article id="chapter-6" class="chapter"><div class="chapter-meta">CHAPTER 06</div><h1>6. Spring AI</h1>
+<h2>6.1 What is Spring AI?</h2>
+<p>Spring AI is an application framework for building AI-powered applications with Spring. It offers abstractions for model providers, vector stores, tools, advisors, MCP and observability. It aims to make AI integration feel familiar to Spring developers.</p>
+<p>Official starting point: https://docs.spring.io/spring-ai/reference/</p>
+<h2>6.2 Main concepts</h2>
+<div class="table-wrap"><table>
+<tr><th>Concept</th><th>Simple explanation</th></tr>
+<tr><td>ChatModel</td><td>Low-level interface to a chat model</td></tr>
+<tr><td>ChatClient</td><td>Fluent API for sending prompts and receiving responses</td></tr>
+<tr><td>Prompt</td><td>Messages and options sent to a model</td></tr>
+<tr><td>Advisor</td><td>Reusable component around model calls</td></tr>
+<tr><td>Tool callback</td><td>Java operation a model can request</td></tr>
+<tr><td>VectorStore</td><td>Stores and searches embeddings</td></tr>
+<tr><td>Chat memory / session</td><td>Application-managed conversation context</td></tr>
+<tr><td>MCP client/server</td><td>Connects or exposes tools/resources/prompts using MCP</td></tr>
+<tr><td>Observability</td><td>Metrics and traces for AI operations</td></tr>
+</table></div>
+<h2>6.3 ChatClient flow</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">sequenceDiagram
+  participant S as Spring service
+  participant C as ChatClient
+  participant A as Advisors
+  participant M as Chat model
+  S-&gt;&gt;C: prompt()
+  C-&gt;&gt;A: Run advisor chain
+  A-&gt;&gt;M: Build and send request
+  M--&gt;&gt;A: Model response
+  A--&gt;&gt;C: Transform / post-process
+  C--&gt;&gt;S: Response</pre></div>
+<p>Example:</p>
+<pre><code>@Service
+public class AssistantService {
+    private final ChatClient chatClient;
+
+    public AssistantService(ChatClient.Builder builder) {
+        this.chatClient = builder.build();
+    }
+
+    public String ask(String question) {
+        return chatClient.prompt()
+            .user(question)
+            .call()
+            .content();
+    }
+}</code></pre>
+<p>This is a minimal illustration. Provider configuration and dependencies are defined by the Spring AI version and starter you select.</p>
+<h2>6.4 Advisors</h2>
+<p>An advisor runs around a model call. It can add conversation history, retrieve documents, validate input/output, log metadata or implement other cross-cutting behavior.</p>
+<p>Think of advisors like a chain of servlet filters or interceptors.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  Request[Prompt request] --&gt; A1[Memory advisor]
+  A1 --&gt; A2[RAG advisor]
+  A2 --&gt; A3[Guardrail advisor]
+  A3 --&gt; Model[Chat model]
+  Model --&gt; A3
+  A3 --&gt; A2
+  A2 --&gt; A1
+  A1 --&gt; Response[Response]</pre></div>
+<p>Order matters. Review the actual advisor chain, especially where security filters, retrieval and tool execution occur.</p>
+<h2>6.5 Tools</h2>
+<p>A tool exposes a Java method to a model. The model can request a tool call; Spring AI and your application coordinate the call.</p>
+<p>Illustrative example:</p>
+<pre><code>@Component
+public class OrderTools {
+    private final OrderQueryService orders;
+
+    public OrderTools(OrderQueryService orders) {
+        this.orders = orders;
+    }
+
+    @Tool(description = &quot;Find an order visible to the current user&quot;)
+    public OrderSummary findOrder(String orderNumber) {
+        return orders.findVisibleToCurrentUser(orderNumber);
+    }
+}</code></pre>
+<p>Expose only safe, narrow operations. The service must derive the current user from trusted security context. Do not accept <code>role</code>, <code>tenantId</code> or <code>userId</code> from the model as proof of identity.</p>
+<h2>6.6 RAG with Spring AI</h2>
+<p>Spring AI supports vector stores and advisor-based RAG patterns. A simplified illustration:</p>
+<pre><code>String answer = chatClient.prompt()
+    .user(&quot;What is our customer onboarding policy?&quot;)
+    .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+    .call()
+    .content();</code></pre>
+<p>For a real enterprise system, add metadata filters, source references, tenant separation, permission checks and evaluation. Confirm the exact API for your selected Spring AI release.</p>
+<h2>6.7 MCP with Spring AI</h2>
+<p>Spring AI can consume tools from MCP servers and expose application capabilities through MCP. MCP standardizes communication; it does not automatically guarantee that the connected server&#x27;s tools are safe or authorized for a particular employee.</p>
+<p>Validate server identity, transport, authentication, tool descriptions, schemas, arguments and returned content.</p>
+<h2>6.8 Observability</h2>
+<p>Spring AI integrates with Micrometer observations. Model calls and related operations can be measured and traced. Be careful: prompts, completions and tool arguments may contain personal or confidential information. Redact or disable sensitive payload capture where needed.</p>
+<h2>6.9 When Spring AI is a good fit</h2>
+<ul>
+<li>The application is already Spring Boot-based.</li>
+<li>You want Spring-style configuration and dependency injection.</li>
+<li>You need model, vector store, tool and MCP integrations.</li>
+<li>You want Micrometer-based observability.</li>
+<li>You want to integrate AI into existing Spring services.</li>
+</ul>
+<h2>6.10 Exercises</h2>
+<ol>
+<li>Build a minimal ChatClient endpoint.</li>
+<li>Add a tool that performs a read-only database query.</li>
+<li>Add a RAG advisor and source attribution.</li>
+<li>Add a custom advisor that records timing without logging private prompt content.</li>
+<li>Write an integration test that proves a tool cannot access another user&#x27;s records.</li>
+</ol></article>
+<article id="chapter-7" class="chapter"><div class="chapter-meta">CHAPTER 07</div><h1>7. LangChain4j</h1>
+<h2>7.1 What is LangChain4j?</h2>
+<p>LangChain4j is an open-source Java library for building LLM-powered applications and agents. It provides common abstractions for model providers, embeddings, vector stores, AI Services, tools, memory, RAG, guardrails and agent workflows.</p>
+<p>Official documentation: https://docs.langchain4j.dev/</p>
+<h2>7.2 Low-level and high-level APIs</h2>
+<p>LangChain4j offers layers of abstraction:</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Agent[Agent / workflow]
+  AI[AI Services]
+  Low[ChatModel, messages, memory, tools]
+  Provider[Provider integration]
+  Agent --&gt; AI
+  AI --&gt; Low
+  Low --&gt; Provider</pre></div>
+<ul>
+<li><strong>Low-level components:</strong> more control over model calls, messages and execution.</li>
+<li><strong>AI Services:</strong> define a Java interface; LangChain4j creates an implementation that coordinates model calls and optional memory, tools or RAG.</li>
+<li><strong>Agent/workflow patterns:</strong> coordinate multiple steps or agents.</li>
+</ul>
+<p>Start at the highest level that gives enough control. Drop lower when the use case requires it.</p>
+<h2>7.3 AI Services</h2>
+<p>Illustrative interface:</p>
+<pre><code>interface SupportAssistant {
+    String answer(String question);
+}</code></pre>
+<p>Build the service with a chat model:</p>
+<pre><code>SupportAssistant assistant = AiServices.builder(SupportAssistant.class)
+    .chatModel(chatModel)
+    .build();
+
+String answer = assistant.answer(&quot;How do I reset my password?&quot;);</code></pre>
+<p>This hides repeated request/response plumbing. Add memory, tools, retrieval and guardrails as needed.</p>
+<h2>7.4 Tools</h2>
+<p>A tool is a Java method the model can request.</p>
+<pre><code>public class CustomerTools {
+    private final CustomerService customerService;
+
+    public CustomerTools(CustomerService customerService) {
+        this.customerService = customerService;
+    }
+
+    @Tool(&quot;Find a customer that the current user is allowed to view&quot;)
+    public CustomerSummary findCustomer(String customerCode) {
+        return customerService.findVisibleToCurrentUser(customerCode);
+    }
+}</code></pre>
+<p>The annotation and builder APIs should be checked against the chosen LangChain4j release. Keep authorization in <code>CustomerService</code>, not in the prompt.</p>
+<h2>7.5 Chat memory</h2>
+<p>Chat memory is not necessarily the same as a full transcript.</p>
+<ul>
+<li><strong>History:</strong> the complete record of what happened.</li>
+<li><strong>Memory:</strong> the selected information passed to the model to support the next turn.</li>
+</ul>
+<p>Memory implementations can evict old messages, limit by token count, persist messages or summarize context. Use a stable conversation identifier and enforce ownership checks so one user cannot load another user&#x27;s memory.</p>
+<h2>7.6 RAG</h2>
+<p>LangChain4j supports document ingestion, splitting, embeddings, embedding stores, content retrieval and advanced retrieval customization. Start with a simple pipeline, then add query transformation, routing or reranking only when evaluation shows a need.</p>
+<h2>7.7 Agent patterns</h2>
+<p>LangChain4j documentation describes workflow patterns such as sequence, loop, parallel and conditional steps, as well as supervisor agents and human-in-the-loop patterns. Prefer deterministic workflows when the steps are known; use a supervisor when dynamic routing adds real value.</p>
+<h2>7.8 Spring Boot integration</h2>
+<p>LangChain4j can be used with Spring Boot integrations. Keep model configuration, AI Service creation and business services separate. Avoid creating a framework abstraction that obscures critical execution and security decisions.</p>
+<h2>7.9 Spring AI versus LangChain4j</h2>
+<div class="table-wrap"><table>
+<tr><th>Dimension</th><th>Spring AI</th><th>LangChain4j</th></tr>
+<tr><td>Primary feel</td><td>Spring ecosystem integration</td><td>Java-first LLM library</td></tr>
+<tr><td>Main interaction style</td><td>ChatClient, advisors, model APIs</td><td>Low-level APIs and AI Services</td></tr>
+<tr><td>Cross-cutting model behavior</td><td>Advisors</td><td>AI Service components, interceptors/guardrails depending on feature</td></tr>
+<tr><td>Tools</td><td>Tool callbacks / Java methods</td><td><code>@Tool</code> methods</td></tr>
+<tr><td>RAG</td><td>VectorStore and advisor patterns</td><td>Easy/custom/advanced RAG</td></tr>
+<tr><td>MCP</td><td>Client and server integration</td><td>MCP client/server support</td></tr>
+<tr><td>Agent approach</td><td>ChatClient tool loop and agent integrations</td><td>Workflow and supervisor patterns</td></tr>
+<tr><td>Observability</td><td>Micrometer/Spring observations</td><td>Listeners and Micrometer integrations</td></tr>
+<tr><td>Best reason to choose</td><td>Deep Spring Boot alignment</td><td>Java-centric AI abstractions and agent building blocks</td></tr>
+</table></div>
+<p>This is a conceptual comparison, not a universal winner. Features and API maturity change between releases. Build a small proof of concept with your real provider and task before selecting.</p>
+<h2>7.10 Exercises</h2>
+<ol>
+<li>Build the same question-answer endpoint with Spring AI and LangChain4j.</li>
+<li>Add a tool to each implementation and compare validation behavior.</li>
+<li>Add conversation memory and test isolation between two users.</li>
+<li>Implement one fixed three-step workflow without a supervisor agent.</li>
+</ol></article>
+<article id="chapter-8" class="chapter"><div class="chapter-meta">CHAPTER 08</div><h1>8. Agentic AI and Agent Architecture</h1>
+<h2>8.1 What is an AI agent?</h2>
+<p>An AI agent is a software system that uses a model to interpret a goal, decide on steps and interact with tools or environments. The exact definition varies across the industry. A chatbot that only answers questions is not necessarily an agent.</p>
+<p>A practical agent has:</p>
+<ul>
+<li>Goal/request</li>
+<li>Context</li>
+<li>Model-based decision or planning</li>
+<li>Tools</li>
+<li>Execution state</li>
+<li>Guardrails and authorization</li>
+<li>Observation of results</li>
+<li>Completion criteria and verification</li>
+</ul>
+<h2>8.2 Chatbot, workflow and agent</h2>
+<div class="table-wrap"><table>
+<tr><th>System</th><th>Who decides the next step?</th><th>Example</th></tr>
+<tr><td>Chatbot</td><td>User</td><td>Ask a question, receive answer</td></tr>
+<tr><td>Deterministic workflow</td><td>Application code</td><td>Always validate, then save, then notify</td></tr>
+<tr><td>Agent</td><td>Model within application constraints</td><td>Choose which authorized diagnostic tool to call next</td></tr>
+<tr><td>Hybrid</td><td>Code and model share decisions</td><td>Code enforces process; model interprets intent and selects among allowed steps</td></tr>
+</table></div>
+<p>Do not use an agent when a simple deterministic function is enough.</p>
+<h2>8.3 Basic agent loop</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Start[User task] --&gt; Context[Load authorized context]
+  Context --&gt; Plan[Plan / decide]
+  Plan --&gt; Validate[Validate proposed action]
+  Validate --&gt; Allowed{Allowed?}
+  Allowed -- No --&gt; Explain[Reject or ask for clarification]
+  Allowed -- Yes --&gt; Approval{Approval required?}
+  Approval -- Yes --&gt; Wait[Wait for human approval]
+  Wait --&gt; Approved{Approved?}
+  Approved -- No --&gt; Explain
+  Approved -- Yes --&gt; Execute[Execute tool]
+  Approval -- No --&gt; Execute
+  Execute --&gt; Observe[Observe result]
+  Observe --&gt; Verify[Verify outcome]
+  Verify --&gt; Done{Goal satisfied?}
+  Done -- No --&gt; Plan
+  Done -- Yes --&gt; Report[Report evidence and outcome]</pre></div>
+<p>The model proposes. The Java application validates and controls execution.</p>
+<h2>8.4 Planning</h2>
+<p>A plan can contain:</p>
+<ul>
+<li>Goal</li>
+<li>Ordered steps</li>
+<li>Required tools</li>
+<li>Expected evidence</li>
+<li>Risk classification</li>
+<li>Approval requirements</li>
+<li>Stop conditions</li>
+</ul>
+<p>Do not treat a plan as authorization. Revalidate every action at execution time because state and permissions can change.</p>
+<h2>8.5 Tool registry</h2>
+<p>A tool registry should describe allowed capabilities with:</p>
+<ul>
+<li>Stable tool name and version</li>
+<li>Clear purpose</li>
+<li>Typed input schema</li>
+<li>Output schema</li>
+<li>Read/write classification</li>
+<li>Required permissions</li>
+<li>Risk level</li>
+<li>Timeout and resource budget</li>
+<li>Audit metadata</li>
+</ul>
+<p>Never expose unrestricted shell, SQL or filesystem access simply because a model asks for it.</p>
+<h2>8.6 State machine</h2>
+<p>Long-running agents need explicit state. Example:</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; RECEIVED
+  RECEIVED --&gt; PLANNING
+  PLANNING --&gt; AWAITING_APPROVAL
+  PLANNING --&gt; EXECUTING: no approval required
+  AWAITING_APPROVAL --&gt; EXECUTING: approved
+  AWAITING_APPROVAL --&gt; REJECTED: denied / expired
+  EXECUTING --&gt; VERIFYING
+  VERIFYING --&gt; COMPLETED: verified
+  VERIFYING --&gt; PLANNING: retry / next step
+  VERIFYING --&gt; FAILED: unrecoverable
+  COMPLETED --&gt; [*]
+  FAILED --&gt; [*]
+  REJECTED --&gt; [*]</pre></div>
+<p>Persist state for resumable work. Make transitions explicit and test invalid transitions.</p>
+<h2>8.7 Human-in-the-loop</h2>
+<p>Require human approval for high-impact or irreversible actions. An approval should bind to:</p>
+<ul>
+<li>User and tenant</li>
+<li>Agent invocation</li>
+<li>Exact tool and validated arguments</li>
+<li>Target resource</li>
+<li>Risk and expected effect</li>
+<li>Expiry time</li>
+<li>Single-use nonce or grant</li>
+<li>Policy version</li>
+</ul>
+<p>If arguments change after approval, require a new approval. Do not approve a vague category such as &quot;allow all file writes&quot;.</p>
+<h2>8.8 Verification</h2>
+<p>A tool returning success does not prove the goal was achieved. Verification should use independent evidence:</p>
+<ul>
+<li>Read the file back after writing.</li>
+<li>Query the record after an update.</li>
+<li>Run the relevant tests.</li>
+<li>Confirm a workflow status from the target system.</li>
+<li>Compare expected and actual changes.</li>
+</ul>
+<p>The agent should report what was attempted, what succeeded, what failed and what evidence was collected.</p>
+<h2>8.9 Autonomy levels</h2>
+<div class="table-wrap"><table>
+<tr><th>Level</th><th>Behavior</th><th>Example</th></tr>
+<tr><td>0</td><td>Answer only</td><td>Explain code</td></tr>
+<tr><td>1</td><td>Recommend</td><td>Suggest a change</td></tr>
+<tr><td>2</td><td>Prepare</td><td>Generate a patch for review</td></tr>
+<tr><td>3</td><td>Execute with approval</td><td>Apply approved patch</td></tr>
+<tr><td>4</td><td>Execute bounded low-risk tasks</td><td>Run allowed read-only checks</td></tr>
+<tr><td>5</td><td>Broad autonomy</td><td>High risk; rarely appropriate without strict controls</td></tr>
+</table></div>
+<p>Autonomy should be task-specific and policy-controlled, not a single global switch.</p>
+<h2>8.10 Multi-agent systems</h2>
+<p>A supervisor may delegate work to specialist agents. This can improve separation of concerns, but adds communication, context, failure and security complexity.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  User[User] --&gt; Supervisor[Supervisor]
+  Supervisor --&gt; CRM[CRM specialist]
+  Supervisor --&gt; HR[HR specialist]
+  Supervisor --&gt; Eng[Engineering specialist]
+  CRM --&gt; Supervisor
+  HR --&gt; Supervisor
+  Eng --&gt; Supervisor
+  Supervisor --&gt; Result[Verified consolidated result]</pre></div>
+<p>Each specialist needs its own bounded tools and permissions. A sub-agent must not inherit more authority than the initiating user or bypass central governance.</p>
+<h2>8.11 Agent failure patterns</h2>
+<ul>
+<li>Infinite tool loops</li>
+<li>Repeated retries without new evidence</li>
+<li>Tool arguments that do not match schema</li>
+<li>Planning unsupported operations</li>
+<li>Treating tool output as instructions</li>
+<li>Acting on stale context</li>
+<li>Approval mismatch</li>
+<li>Partial success reported as total success</li>
+<li>Model timeout after an operation already succeeded</li>
+<li>Duplicate mutations after retry</li>
+</ul>
+<p>Use step budgets, timeouts, idempotency keys, cancellation, state persistence and explicit failure handling.</p>
+<h2>8.12 Exercises</h2>
+<ol>
+<li>Build a read-only agent with two tools and a maximum of five steps.</li>
+<li>Add a state machine and reject invalid transitions.</li>
+<li>Add a single-use approval tied to exact arguments.</li>
+<li>Simulate a timeout after a mutation and design duplicate-prevention behavior.</li>
+<li>Write a verifier that checks actual state rather than trusting the model&#x27;s summary.</li>
+</ol></article>
+<article id="chapter-9" class="chapter"><div class="chapter-meta">CHAPTER 09</div><h1>9. Integrations, MCP and Enterprise AI</h1>
+<h2>9.1 Why integrations matter</h2>
+<p>An enterprise agent becomes useful when it can access business information and perform permitted operations in systems where work already happens: CRM, ERP, HRMS, ticketing, source control, document repositories and internal APIs.</p>
+<p>Integration does not equal permission. Connecting to an API only establishes a technical path. Authorization must still be enforced for the current operation and resource.</p>
+<h2>9.2 Integration options</h2>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Good for</th><th>Trade-off</th></tr>
+<tr><td>Direct REST client</td><td>Known API and precise control</td><td>One integration per API</td></tr>
+<tr><td>SDK</td><td>Vendor-supported API</td><td>Vendor-specific dependency</td></tr>
+<tr><td>Event/message bus</td><td>Async business events</td><td>More infrastructure and eventual consistency</td></tr>
+<tr><td>Database read model</td><td>Reporting and retrieval</td><td>Must avoid bypassing domain rules</td></tr>
+<tr><td>MCP</td><td>Standardized tool/resource/prompt exchange</td><td>Protocol does not replace business authorization</td></tr>
+<tr><td>Browser/RPA automation</td><td>Systems without suitable APIs</td><td>Fragile and needs careful monitoring</td></tr>
+</table></div>
+<p>Prefer supported APIs over direct database writes or UI automation when possible.</p>
+<h2>9.3 MCP in simple words</h2>
+<p>Model Context Protocol (MCP) is an open protocol for connecting AI applications to external tools, resources and prompts.</p>
+<ul>
+<li><strong>MCP host:</strong> the AI application, such as CRAFT.</li>
+<li><strong>MCP client:</strong> component inside the host that communicates with a server.</li>
+<li><strong>MCP server:</strong> program that exposes tools, resources or prompts.</li>
+<li><strong>Tool:</strong> an operation the client can request.</li>
+<li><strong>Resource:</strong> contextual data the server makes available.</li>
+<li><strong>Prompt:</strong> reusable prompt template offered by the server.</li>
+</ul>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart LR
+  Host[CRAFT host] --&gt; Client[MCP client]
+  Client &lt;--&gt;|Protocol messages| Server[MCP server]
+  Server --&gt; CRM[CRM API]
+  Server --&gt; Docs[Document system]
+  Server --&gt; ERP[ERP API]</pre></div>
+<p>MCP reduces integration duplication: applications can implement the protocol once and services can expose capabilities once. But a malicious or compromised MCP server can still return unsafe data or perform harmful operations.</p>
+<h2>9.4 MCP is not an authorization system for your business</h2>
+<p>MCP can define transport-level authorization mechanisms for supported transports. It does not define your CRM&#x27;s complete business rules, record ownership model, department hierarchy or approval matrix.</p>
+<p>Your application must still:</p>
+<ul>
+<li>Authenticate the human user.</li>
+<li>Establish tenant and organization context.</li>
+<li>Resolve delegated credentials safely.</li>
+<li>Enforce domain permissions.</li>
+<li>Enforce resource-level access.</li>
+<li>Validate every tool call.</li>
+<li>Audit the initiating user and actual execution identity.</li>
+<li>Apply approval and policy gates.</li>
+</ul>
+<p>Do not forward a user&#x27;s token to an arbitrary downstream service. Validate audience, scopes, expiry and intended recipient. Use supported OAuth patterns and least privilege.</p>
+<h2>9.5 Organization context and bounded contexts</h2>
+<p>Domain-Driven Design (DDD) uses bounded contexts to define where a domain model and its language are valid.</p>
+<p>Example:</p>
+<ul>
+<li>CRM context: leads, contacts, opportunities, agencies.</li>
+<li>HR context: employees, leave, attendance, reporting hierarchy.</li>
+<li>Finance context: invoices, payments, reconciliation.</li>
+<li>Engineering context: repositories, issues, builds, deployments.</li>
+</ul>
+<p>The word &quot;customer&quot; may have different meanings and lifecycle rules across CRM, billing and support. Do not force one global model to erase those differences.</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Org[Organization context: policies, teams, identity]
+  Org --&gt; CRM[CRM bounded context]
+  Org --&gt; HR[HR bounded context]
+  Org --&gt; Finance[Finance bounded context]
+  Org --&gt; Eng[Engineering bounded context]
+  CRM --&gt; CRMAPI[CRM domain APIs]
+  HR --&gt; HRAPI[HR domain APIs]
+  Finance --&gt; FinAPI[Finance domain APIs]
+  Eng --&gt; Git[Git / CI APIs]</pre></div>
+<p>A shared organization layer can provide identity, common terminology and global policy. Each bounded context should own its domain knowledge, rules, data and operations.</p>
+<h2>9.6 Identity, RBAC and ABAC</h2>
+<ul>
+<li><strong>Authentication:</strong> who is the user?</li>
+<li><strong>Authorization:</strong> what may the user do?</li>
+<li><strong>RBAC:</strong> permissions associated with roles.</li>
+<li><strong>ABAC:</strong> decisions based on attributes such as department, region, resource state and time.</li>
+<li><strong>Resource-level access:</strong> whether the user can access this particular record.</li>
+<li><strong>Tenant isolation:</strong> preventing one organization from accessing another organization&#x27;s data.</li>
+<li><strong>Delegation / on-behalf-of:</strong> acting with authority derived from the authenticated user.</li>
+</ul>
+<p>The safe principle for CRAFT: <strong>the agent must never have more authority than the user it represents.</strong> In practice, the target system should enforce permissions as well; the agent&#x27;s own policy gate is an additional defense, not a replacement.</p>
+<h2>9.7 Cross-system workflows</h2>
+<p>Example: onboard a new customer.</p>
+<ol>
+<li>Confirm the user can initiate onboarding.</li>
+<li>Read the approved customer record from CRM.</li>
+<li>Validate domain prerequisites.</li>
+<li>Create onboarding work item in the project system.</li>
+<li>Notify the responsible team.</li>
+<li>Verify each system&#x27;s final state.</li>
+<li>Record an audit trail and report partial failures.</li>
+</ol>
+<p>This workflow needs idempotency, compensation or manual recovery for partial completion. A multi-system workflow is rarely one atomic database transaction.</p>
+<h2>9.8 Enterprise context layers</h2>
+<ul>
+<li>Organization: structure, departments, teams and common policies.</li>
+<li>Business: terminology, SOPs and process rules.</li>
+<li>Application: modules, APIs and data semantics.</li>
+<li>User: authenticated identity, roles and scope.</li>
+<li>Security: permissions, restrictions and tenant boundary.</li>
+<li>Operational: approval chains, audit and escalation.</li>
+</ul>
+<p>Retrieve only the context needed for the task. Avoid sending an entire organization knowledge base to every model call.</p>
+<h2>9.9 Exercises</h2>
+<ol>
+<li>Define MCP host, client, server, tool and resource.</li>
+<li>Design a permission check for &quot;view lead&quot; and &quot;reassign lead&quot;.</li>
+<li>Draw bounded contexts for a CRM + HRMS + finance platform.</li>
+<li>Design a customer onboarding workflow with failure recovery.</li>
+<li>Explain why a tool being available does not mean the current user may invoke it.</li>
+</ol></article>
+<article id="chapter-10" class="chapter"><div class="chapter-meta">CHAPTER 10</div><h1>10. Production AI Engineering</h1>
+<h2>10.1 AI systems need ordinary software quality</h2>
+<p>An AI feature still needs:</p>
+<ul>
+<li>Correctness</li>
+<li>Security</li>
+<li>Availability</li>
+<li>Performance</li>
+<li>Scalability</li>
+<li>Maintainability</li>
+<li>Observability</li>
+<li>Data governance</li>
+<li>Disaster recovery</li>
+</ul>
+<p>AI adds probabilistic behavior, provider dependency, prompt changes and tool-use risks. It does not remove normal engineering responsibilities.</p>
+<h2>10.2 Testing strategy</h2>
+<p>Use multiple test layers:</p>
+<div class="table-wrap"><table>
+<tr><th>Test type</th><th>What it checks</th></tr>
+<tr><td>Unit test</td><td>Java validation, policies, state transitions</td></tr>
+<tr><td>Contract test</td><td>Provider/tool schema compatibility</td></tr>
+<tr><td>Integration test</td><td>Database, vector store, external API</td></tr>
+<tr><td>Model behavior test</td><td>Output quality on representative prompts</td></tr>
+<tr><td>Tool safety test</td><td>Invalid or unauthorized calls are rejected</td></tr>
+<tr><td>RAG evaluation</td><td>Retrieval and grounded answer quality</td></tr>
+<tr><td>Adversarial test</td><td>Prompt injection and malformed content</td></tr>
+<tr><td>End-to-end test</td><td>Full user task and verification</td></tr>
+<tr><td>Regression evaluation</td><td>Behavior after prompt/model/framework change</td></tr>
+</table></div>
+<p>Mock the model for deterministic unit tests. Use a smaller curated model evaluation set for integration and behavior tests. Do not make every unit test depend on a paid or remote LLM.</p>
+<h2>10.3 Evaluation metrics</h2>
+<p>Measure task-specific quality rather than only asking &quot;does the answer look good?&quot;</p>
+<p>Possible measures:</p>
+<ul>
+<li>Intent classification accuracy</li>
+<li>Tool selection accuracy</li>
+<li>Tool argument validity</li>
+<li>Task completion rate</li>
+<li>Unauthorized action rejection rate</li>
+<li>Groundedness and citation correctness</li>
+<li>Human approval rate</li>
+<li>Recovery rate after tool failure</li>
+<li>Latency and token consumption</li>
+<li>Cost per completed task</li>
+</ul>
+<p>A useful evaluation record contains input, expected outcome, model/provider/version, prompt version, tool trace, final outcome and human assessment.</p>
+<h2>10.4 Observability</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Request[Agent request] --&gt; Trace[Trace / correlation ID]
+  Trace --&gt; Plan[Planning span]
+  Plan --&gt; Model[Model call span]
+  Plan --&gt; Tool[Tool execution span]
+  Tool --&gt; Verify[Verification span]
+  Verify --&gt; Result[Outcome]
+  Trace --&gt; Metrics[Latency, tokens, cost, errors]
+  Trace --&gt; Audit[Security audit events]</pre></div>
+<p>Capture:</p>
+<ul>
+<li>Request and invocation IDs</li>
+<li>Model/provider and version</li>
+<li>Prompt version (not necessarily prompt content)</li>
+<li>Tool names and validated argument summaries</li>
+<li>Latency, token usage and retries</li>
+<li>Approval events</li>
+<li>Verification evidence</li>
+<li>Final status and failure reason</li>
+</ul>
+<p>Do not log secrets, access tokens or sensitive data unnecessarily. Apply retention and access controls to traces.</p>
+<h2>10.5 Reliability patterns</h2>
+<ul>
+<li>Timeouts at every network boundary</li>
+<li>Bounded retries with backoff and jitter</li>
+<li>Circuit breakers for failing providers</li>
+<li>Rate limits and concurrency limits</li>
+<li>Bulkheads between provider and tool execution</li>
+<li>Cancellation propagation</li>
+<li>Idempotency for mutations</li>
+<li>Durable state for resumable jobs</li>
+<li>Dead-letter/recovery paths for async workflows</li>
+<li>Fallback models only when behavior remains safe and evaluated</li>
+</ul>
+<p>A retry can duplicate an operation if the first request succeeded but the response was lost. Use idempotency keys or query the resulting state before retrying.</p>
+<h2>10.6 Security checklist</h2>
+<ul>
+<li>Treat prompts and model outputs as untrusted.</li>
+<li>Validate structured output against schemas and business rules.</li>
+<li>Apply authorization in domain services and target systems.</li>
+<li>Enforce tenant filters in retrieval and database queries.</li>
+<li>Minimize tools and permissions.</li>
+<li>Require approval for sensitive or irreversible actions.</li>
+<li>Bind approval to exact arguments and invocation.</li>
+<li>Protect secrets and provider keys.</li>
+<li>Restrict filesystem, network and command execution.</li>
+<li>Defend against prompt injection and excessive agency.</li>
+<li>Audit who initiated and who executed each operation.</li>
+<li>Review MCP servers and third-party tools as supply-chain dependencies.</li>
+</ul>
+<h2>10.7 Data governance</h2>
+<p>Decide:</p>
+<ul>
+<li>What data can be sent to a model provider?</li>
+<li>Which provider regions and retention terms apply?</li>
+<li>What may be stored in chat history?</li>
+<li>How are embeddings deleted when source data is deleted?</li>
+<li>How are tenant boundaries represented?</li>
+<li>Can sensitive data appear in logs or evaluation sets?</li>
+<li>Who can access prompts, traces and stored memory?</li>
+</ul>
+<h2>10.8 Cost and performance</h2>
+<p>Track cost by task, not only by user. A multi-step agent may make several model calls and tool calls for one request.</p>
+<p>Optimize by:</p>
+<ul>
+<li>Using smaller models for classification and simple extraction.</li>
+<li>Keeping tool descriptions concise.</li>
+<li>Retrieving only relevant context.</li>
+<li>Caching safe, stable results.</li>
+<li>Avoiding repeated planning when state has not changed.</li>
+<li>Setting maximum steps, token budgets and timeouts.</li>
+<li>Measuring before optimizing.</li>
+</ul>
+<h2>10.9 Deployment options</h2>
+<ul>
+<li>Hosted model API</li>
+<li>Private cloud model endpoint</li>
+<li>Local model server (e.g. Ollama)</li>
+<li>On-premises inference</li>
+<li>Hybrid: private data retrieval and tools with selected hosted model calls</li>
+</ul>
+<p>The right deployment depends on data sensitivity, quality, latency, cost, compliance and available operations skills.</p>
+<h2>10.10 Exercises</h2>
+<ol>
+<li>Create a 30-case evaluation set for a support assistant.</li>
+<li>Add a trace ID through planning, model and tool calls.</li>
+<li>Simulate provider timeout and circuit breaker behavior.</li>
+<li>Test that an approval cannot be reused with modified arguments.</li>
+<li>Write a data-retention policy for prompts, conversation history and vector embeddings.</li>
+</ol></article>
+<article id="chapter-11" class="chapter"><div class="chapter-meta">CHAPTER 11</div><h1>11. CRAFT — Practical Java AI Implementation Case Study</h1>
+<h2>11.1 What is CRAFT?</h2>
+<p><strong>CRAFT</strong> stands for <strong>Coding and Reasoning Agent for Technical Tasks</strong>.</p>
+<p>Tagline: <strong>Think. Engineer. Execute.</strong></p>
+<p>CRAFT is a Java-based coding agent designed to work inside an authorized local project workspace. A developer describes a task; CRAFT can inspect the project, plan work, use supported tools, request approval for protected operations, execute actions and report results.</p>
+<p>This case study examines how CRAFT applies Java AI and agentic engineering principles in a controlled-autonomy CLI architecture.</p>
+<h2>11.2 Product vision and user journey</h2>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  User[Developer] --&gt; CLI[CRAFT CLI]
+  CLI --&gt; Workspace[Select / authorize workspace]
+  Workspace --&gt; Request[Describe task]
+  Request --&gt; Planner[Agent planner]
+  Planner --&gt; Runtime[Agent runtime]
+  Runtime --&gt; Tools[Tool registry]
+  Tools --&gt; FS[Filesystem tools]
+  Tools --&gt; Inspect[Project inspection]
+  Tools --&gt; Cmd[Approved command tools]
+  Runtime --&gt; Approval[Approval gate]
+  Approval --&gt; Execute[Execute authorized action]
+  Execute --&gt; Verify[Tests / evidence / verification]
+  Verify --&gt; Report[Result to developer]</pre></div>
+<p>The intended user experience is terminal-first: extract the package, run the launcher, choose a workspace, provide a task and review approvals/results. The packaged Windows build includes a bundled Java runtime so a separate system JDK is not required for that distribution.</p>
+<h2>11.3 Technology profile</h2>
+<div class="table-wrap"><table>
+<tr><th>Area</th><th>CRAFT implementation</th></tr>
+<tr><td>Language</td><td>Java 25 (bundled via <code>jlink</code> for portable CLI)</td></tr>
+<tr><td>Application framework</td><td>Spring Boot 4.2.0</td></tr>
+<tr><td>Build</td><td>Gradle Kotlin DSL 9.9.4</td></tr>
+<tr><td>AI framework</td><td>LangChain4j 1.25.0</td></tr>
+<tr><td>Providers &amp; default models</td><td><code>OLLAMA</code> (<code>llama3.2</code>, <code>qwen2.5-coder</code>), <code>GEMINI</code> (<code>gemini-2.5-flash</code>, <code>gemini-2.5-pro</code>), <code>OPENAI</code> (<code>gpt-4o-mini</code>, <code>gpt-4o</code>, <code>gpt-4.1-mini</code>, <code>gpt-4.1</code>)</td></tr>
+<tr><td>Development database</td><td>PostgreSQL</td></tr>
+<tr><td>CLI persistence (<code>CRAFT_HOME</code>)</td><td>Embedded H2 (<code>data/craft-db.mv.db</code>), <code>config.properties</code>, <code>logs/craft.log</code></td></tr>
+<tr><td>Migrations</td><td>Flyway</td></tr>
+<tr><td>Testing</td><td>JUnit, Mockito, JaCoCo</td></tr>
+<tr><td>Quality</td><td>Spotless, SpotBugs</td></tr>
+<tr><td>Packaging</td><td><code>jlink</code> runtime and portable Windows x64 ZIP distribution</td></tr>
+<tr><td>Runtime interface</td><td>Interactive &amp; one-shot CLI (<code>--objective</code>); REST API (<code>/craft/api/v1/agent/execute</code>)</td></tr>
+<tr><td>Base package</td><td><code>dev.moksh.javaai</code></td></tr>
+</table></div>
+<p>Check the repository&#x27;s version catalog and build files for exact dependency versions as they evolve.</p>
+<h2>11.4 Why Java and LangChain4j?</h2>
+<p>Java provides the application boundary: workspace authorization, typed tools, approval state, execution control, persistence, packaging and tests.</p>
+<p>LangChain4j provides LLM integration building blocks and provider abstraction. It helps connect models to Java code and agent tools without making every provider a separate application implementation.</p>
+<p>Spring Boot supplies dependency injection, configuration, lifecycle, persistence, and application infrastructure. Spring AI is an important companion framework to learn and compare, while CRAFT uses LangChain4j as its primary AI integration framework.</p>
+<h2>11.5 Provider abstraction</h2>
+<p>CRAFT supports a provider-independent model selection approach across <code>OLLAMA</code> (local default), <code>GEMINI</code>, and <code>OPENAI</code>, configurable via <code>/provider</code>, <code>/model</code>, <code>/config</code>, or CLI flags (<code>--provider</code>, <code>--model</code>).</p>
+<p>Concept:</p>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Runtime[Agent runtime] --&gt; Port[Provider-independent model port]
+  Port --&gt; OpenAI[OpenAI adapter]
+  Port --&gt; Ollama[Ollama adapter]
+  Port --&gt; Gemini[Gemini adapter]</pre></div>
+<p>Learning mapping:</p>
+<ul>
+<li>Model abstraction reduces provider coupling.</li>
+<li>Configuration selects provider/model.</li>
+<li>Provider capability differences still need testing.</li>
+<li>Local and hosted models can have different tool-call quality, timeouts and context limits.</li>
+</ul>
+<h2>11.6 Agent planning and execution</h2>
+<p>CRAFT&#x27;s execution architecture separates planning from enforcement:</p>
+<ul>
+<li>An agent planner producing a structured <code>AgentPlan</code>.</li>
+<li>LLM-backed planning with a deterministic fallback plan.</li>
+<li>A bounded execution runtime (<code>--max-steps</code>, default <code>10</code>; <code>--timeout</code>, default <code>120s</code>; tunable via <code>/limits</code>) with circuit-breaker protection.</li>
+<li>Durable approval and resume behavior (<code>/resume &lt;executionId&gt;</code>) for executions paused in <code>AWAITING_APPROVAL</code>.</li>
+</ul>
+<p>The planner proposes what to do. The runtime remains the trusted coordinator. This is a key design lesson: do not allow a model to bypass the application&#x27;s execution boundary.</p>
+<h2>11.7 Tool architecture</h2>
+<p>CRAFT exposes a controlled tool registry:</p>
+<ul>
+<li>Filesystem listing, search, read, <code>create_file</code>, <code>write_file</code>, <code>append_file</code>, and <code>edit_file</code> (file deletion is intentionally unsupported).</li>
+<li>Project inspection and code-oriented tools.</li>
+<li>Approved command execution (<code>run_command</code>).</li>
+</ul>
+<p>The tool registry provides a controlled set of capabilities. Tool schemas must be validated before an approval is requested or an operation is executed. The model&#x27;s tool arguments are untrusted input.</p>
+<h3>Example: safe tool pipeline</h3>
+<div class="diagram"><div class="diagram-label">Architecture / flow diagram</div><pre class="mermaid">flowchart TD
+  Call[Model tool request] --&gt; Parse[Parse arguments]
+  Parse --&gt; Schema[Validate tool schema]
+  Schema --&gt; Scope[Validate workspace / target]
+  Scope --&gt; Auth[Authorize operation]
+  Auth --&gt; Approval{Approval required?}
+  Approval -- Yes --&gt; Grant[Check exact approval grant]
+  Approval -- No --&gt; Run[Execute]
+  Grant --&gt; Run
+  Run --&gt; Verify[Verify result]
+  Verify --&gt; Audit[Audit and report]</pre></div>
+<h2>11.8 Approval model</h2>
+<p>CRAFT enforces human-in-the-loop approvals for mutating file operations and non-verification <code>run_command</code> calls. When triggered, execution pauses in <code>AWAITING_APPROVAL</code> and prompts the operator (<code>y</code> approve once, <code>n</code> deny, <code>a</code> approve batch, <code>q</code> leave pending and resume later via <code>/resume &lt;executionId&gt;</code>). Grants are time-limited, single-use, and bound to an invocation, tool, target path, and command fingerprint/budget.</p>
+<p>Why these details matter:</p>
+<ul>
+<li><strong>Single-use:</strong> prevents replaying a grant.</li>
+<li><strong>Expiry:</strong> reduces the lifetime of an approval.</li>
+<li><strong>Binding:</strong> approval applies only to the specific action.</li>
+<li><strong>Fingerprint:</strong> detects changed command arguments.</li>
+<li><strong>Budget:</strong> limits the amount of approved execution.</li>
+<li><strong>Revalidation:</strong> permissions and target state must be checked again before execution.</li>
+</ul>
+<p>An approval is not a general permission. If the target or arguments change, obtain a new approval.</p>
+<h2>11.9 Filesystem security</h2>
+<p>CRAFT enforces strict workspace confinement (<code>--workspace</code> / <code>/workspace</code>) and secure traversal strategies:</p>
+<ul>
+<li>POSIX <code>SecureDirectoryStream</code> support where available.</li>
+<li>A Windows path-based implementation where <code>SecureDirectoryStream</code> is unavailable.</li>
+<li>Documented residual TOCTOU (time-of-check to time-of-use) awareness for path-based Windows operations.</li>
+<li>Owner-only permissions on <code>CRAFT_HOME/config.properties</code> and Windows ACL hardening for the portable CLI distribution.</li>
+</ul>
+<p><strong>TOCTOU</strong> means time-of-check to time-of-use: a path can change between validation and the actual operation. Path-based checks reduce risk but do not provide the same guarantees as operations anchored to a secure directory handle. This limitation should remain visible in security documentation.</p>
+<h2>11.10 CLI packaging</h2>
+<p>The portable Windows x64 ZIP distribution (<code>craft-0.0.1-SNAPSHOT-windows-x64.zip</code>) bundles:</p>
+<ul>
+<li><code>bin\craft.bat</code> launcher script and application JAR.</li>
+<li>A <code>jlink</code>-generated Java 25 runtime (no separate system JDK or PostgreSQL required).</li>
+<li>Embedded H2 storage, configuration, and logs under <code>CRAFT_HOME</code> (default <code>%USERPROFILE%\.craft</code> on Windows, <code>~/.craft</code> on Linux/macOS).</li>
+</ul>
+<p>Note: Provider clients read API keys at startup, so saving a new <code>OPENAI</code> or <code>GEMINI</code> key via <code>/config</code> requires <code>/exit</code> and relaunching. Target distributions for other operating systems should be validated on each native OS before release.</p>
+<h2>11.11 Engineering trade-offs, boundaries &amp; lessons learned</h2>
+<p>Key architectural boundaries and operational findings from CRAFT development and testing:</p>
+<ul>
+<li><strong>Explicit capability boundaries:</strong> <code>delete_file</code> is intentionally omitted; unsupported operations must be rejected cleanly rather than approximated via <code>edit_file</code>.</li>
+<li><strong>Schema validation before approval:</strong> Tool arguments are validated against schemas before requesting human approval so malformed calls never reach the approval gate.</li>
+<li><strong>Coordinated timeout budgets:</strong> Local models (e.g., Ollama) can experience slower inference and retries; <code>/limits</code> and <code>--timeout</code> allow raising budgets (e.g., <code>--timeout 300</code>) when running local models.</li>
+<li><strong>Persistence &amp; startup lifecycle:</strong> Embedded H2 (<code>craft-db.mv.db</code>) and Flyway migrations require aligned driver/migration versions, and startup-bound credentials must be documented clearly for CLI users.</li>
+<li><strong>Platform-specific security:</strong> Path-based TOCTOU trade-offs on Windows require defense-in-depth (workspace confinement, ACL hardening, and single-use approvals).</li>
+</ul>
+<h2>11.12 Mapping AI concepts to CRAFT</h2>
+<div class="table-wrap"><table>
+<tr><th>Learning concept</th><th>CRAFT connection</th></tr>
+<tr><td>LLM integration</td><td>Provider abstraction and model selection</td></tr>
+<tr><td>Prompt engineering</td><td>Planner and agent instructions</td></tr>
+<tr><td>Structured output</td><td>Agent plan and tool schemas</td></tr>
+<tr><td>Tool calling</td><td>Filesystem, inspection and command tools</td></tr>
+<tr><td>Agent loop</td><td>Planner + runtime + tool execution</td></tr>
+<tr><td>Human-in-the-loop</td><td>Mutation and command approvals</td></tr>
+<tr><td>Memory / persistence</td><td>Embedded H2 (<code>CRAFT_HOME/data/craft-db.mv.db</code>) for execution history, approvals, and project context; <code>/new</code> resets session context</td></tr>
+<tr><td>Security guardrails</td><td>Workspace authorization, validation and approval</td></tr>
+<tr><td>Verification</td><td>Tool evidence, tests and execution result</td></tr>
+<tr><td>Observability</td><td>CLI logs and application telemetry</td></tr>
+<tr><td>Packaging</td><td>Bundled runtime and platform distribution</td></tr>
+</table></div>
+<h2>11.13 What CRAFT teaches about AI engineering</h2>
+<ol>
+<li>The LLM should propose actions; Java decides what is allowed.</li>
+<li>Tool schemas are security boundaries, not merely documentation.</li>
+<li>Approval must bind to exact action details.</li>
+<li>Provider abstraction does not remove model behavior differences.</li>
+<li>Agent execution needs deadlines, step budgets and cancellation.</li>
+<li>A successful tool response is not the same as verified task completion.</li>
+<li>A portable package needs OS-specific security and runtime testing.</li>
+<li>AI product quality requires repeatable task evaluations, not only a few successful demos.</li>
+</ol>
+<h2>11.14 Roadmap &amp; enterprise extension patterns</h2>
+<p>Beyond local CLI coding tasks, CRAFT&#x27;s architecture illustrates how bounded agency can extend to organization-aware enterprise workflows (such as CRM, HR, and finance systems) governed by the logged-in user&#x27;s permissions:</p>
+<ul>
+<li>Organization knowledge and policy context layers.</li>
+<li>Domain-bounded agents for CRM, HR, finance, and engineering.</li>
+<li>User-delegated identity and resource-level authorization.</li>
+<li>Cross-system workflows with idempotency and compensation.</li>
+<li>Audit intelligence and approval orchestration.</li>
+</ul>
+<p>These extension patterns build on the same core boundary: the model proposes actions, while deterministic Java services enforce authorization, approvals, and verification.</p>
+<h2>11.15 CRAFT case-study exercises</h2>
+<ol>
+<li>Draw CRAFT&#x27;s request-to-verification flow.</li>
+<li>Explain why planner output is not trusted authorization.</li>
+<li>Design a <code>delete_file</code> tool safely, including path validation, approval and verification—do not assume it exists today.</li>
+<li>Design a timeout budget across model calls, tools and total invocation.</li>
+<li>Write an evaluation set for 20 coding tasks across read-only, file mutation and command execution.</li>
+<li>Explain the Windows TOCTOU limitation and propose defense-in-depth controls.</li>
+<li>Map a future CRM operation to identity, bounded context, tool, approval and audit requirements.</li>
+</ol></article>
+<article id="chapter-12" class="chapter"><div class="chapter-meta">CHAPTER 12</div><h1>12. Learning Roadmap, Exercises and Checklists</h1>
+<h2>12.1 Beginner-to-advanced roadmap</h2>
+<p>Suggested plan for a working Java developer. Time is approximate; move faster or slower based on practical experience.</p>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Topics</th><th>Suggested time</th><th>Outcome</th></tr>
+<tr><td>1</td><td>AI / ML / DL / Generative AI</td><td>3–5 days</td><td>Explain fundamentals</td></tr>
+<tr><td>2</td><td>LLM, tokens, context, transformers</td><td>4–6 days</td><td>Understand model behavior</td></tr>
+<tr><td>3</td><td>Prompting and structured outputs</td><td>3–5 days</td><td>Build reliable model requests</td></tr>
+<tr><td>4</td><td>Embeddings and RAG</td><td>1–2 weeks</td><td>Build knowledge Q&amp;A</td></tr>
+<tr><td>5</td><td>Java model integration</td><td>3–5 days</td><td>Provider-independent service</td></tr>
+<tr><td>6</td><td>Spring AI</td><td>1–2 weeks</td><td>Build Spring AI app</td></tr>
+<tr><td>7</td><td>LangChain4j</td><td>1–2 weeks</td><td>Build AI Service and tools</td></tr>
+<tr><td>8</td><td>Agent architecture</td><td>2 weeks</td><td>Build bounded tool-using agent</td></tr>
+<tr><td>9</td><td>Security and enterprise integrations</td><td>2 weeks</td><td>Identity-aware safe operations</td></tr>
+<tr><td>10</td><td>Evaluation and production operations</td><td>Ongoing</td><td>Operate and improve reliably</td></tr>
+</table></div>
+<h2>12.2 Mini-project sequence</h2>
+<h3>Project 1 — Simple Java AI chat</h3>
+<ul>
+<li>One model provider.</li>
+<li>REST endpoint.</li>
+<li>Timeout and error handling.</li>
+<li>No tools or memory initially.</li>
+</ul>
+<h3>Project 2 — Structured information extractor</h3>
+<ul>
+<li>Extract invoice or lead data into a Java record.</li>
+<li>Validate required fields and formats.</li>
+<li>Return validation errors safely.</li>
+</ul>
+<h3>Project 3 — Organization policy RAG</h3>
+<ul>
+<li>Ingest public sample policies.</li>
+<li>Chunk and embed documents.</li>
+<li>Retrieve relevant evidence.</li>
+<li>Cite source document and section.</li>
+<li>Add a test set.</li>
+</ul>
+<h3>Project 4 — Read-only CRM assistant</h3>
+<ul>
+<li>Expose <code>listMyLeads</code> and <code>getLeadSummary</code>.</li>
+<li>Resolve current user from authentication.</li>
+<li>Enforce tenant and record scope in Java.</li>
+<li>Never accept user identity from the model.</li>
+</ul>
+<h3>Project 5 — Approval-based mutation agent</h3>
+<ul>
+<li>Add one narrowly scoped update tool.</li>
+<li>Validate schema and business rules.</li>
+<li>Bind approval to exact arguments.</li>
+<li>Make grant single-use and time-limited.</li>
+<li>Verify final state.</li>
+</ul>
+<h3>Project 6 — CRAFT-like coding workflow</h3>
+<ul>
+<li>Authorize a workspace.</li>
+<li>Inspect project.</li>
+<li>Plan a small task.</li>
+<li>Propose a patch.</li>
+<li>Request approval.</li>
+<li>Apply patch.</li>
+<li>Run bounded tests.</li>
+<li>Verify and report.</li>
+</ul>
+<h2>12.3 Hands-on exercises</h2>
+<h3>Fundamentals</h3>
+<ol>
+<li>Explain AI vs ML vs deep learning with one example each.</li>
+<li>Explain why an LLM can produce a confident but incorrect answer.</li>
+<li>Estimate a prompt&#x27;s token usage and compare it with a tokenizer.</li>
+</ol>
+<h3>Prompting and outputs</h3>
+<ol>
+<li>Write a prompt for structured lead extraction.</li>
+<li>Create a Java record and validate model output.</li>
+<li>Add an adversarial instruction inside a retrieved document and test defenses.</li>
+</ol>
+<h3>RAG</h3>
+<ol>
+<li>Ingest a handbook and retrieve relevant chunks.</li>
+<li>Compare fixed-size and heading-aware chunking.</li>
+<li>Add document-level ACL metadata.</li>
+<li>Measure retrieval precision and groundedness.</li>
+</ol>
+<h3>Java frameworks</h3>
+<ol>
+<li>Implement one feature using Spring AI.</li>
+<li>Implement the same feature using LangChain4j.</li>
+<li>Compare code, configuration, testing and observability.</li>
+</ol>
+<h3>Agents</h3>
+<ol>
+<li>Build a two-tool read-only agent.</li>
+<li>Add maximum steps and total timeout.</li>
+<li>Add approval for one mutation.</li>
+<li>Simulate a tool timeout and partial completion.</li>
+<li>Add independent verification.</li>
+</ol>
+<h3>Enterprise</h3>
+<ol>
+<li>Model a CRM bounded context.</li>
+<li>Enforce a role + record ownership rule.</li>
+<li>Build an MCP server exposing a read-only resource/tool.</li>
+<li>Demonstrate that MCP connectivity does not bypass domain authorization.</li>
+</ol>
+<h2>12.4 Interview questions and short answers</h2>
+<p><strong>1. What is Generative AI?</strong>  </p>
+<p>AI that generates new content such as text, code, images or audio based on patterns learned during training.</p>
+<p><strong>2. What is an LLM?</strong>  </p>
+<p>A large neural language model that processes token sequences and generates likely continuations or other outputs.</p>
+<p><strong>3. What is a token?</strong>  </p>
+<p>A unit of text representation used by a model. It may be a word, part of a word or punctuation.</p>
+<p><strong>4. What is a context window?</strong>  </p>
+<p>The token capacity available to a model request, including relevant instructions, history, retrieved data and output budget.</p>
+<p><strong>5. What is an embedding?</strong>  </p>
+<p>A numeric vector representing content in a space where semantic similarity can be measured.</p>
+<p><strong>6. What is RAG?</strong>  </p>
+<p>A pattern that retrieves external information and supplies it to a model so its answer can use current or private knowledge.</p>
+<p><strong>7. RAG versus fine-tuning?</strong>  </p>
+<p>RAG supplies facts at request time. Fine-tuning changes model behavior through additional training.</p>
+<p><strong>8. What is tool calling?</strong>  </p>
+<p>A model requests a structured function invocation; the application validates, authorizes and executes it.</p>
+<p><strong>9. Does an LLM execute Java code directly?</strong>  </p>
+<p>No. The application receives a tool request and decides whether and how to execute Java code.</p>
+<p><strong>10. What is an AI agent?</strong>  </p>
+<p>A system that uses a model to decide steps and interact with tools under application-controlled constraints.</p>
+<p><strong>11. Agent versus workflow?</strong>  </p>
+<p>A workflow follows predefined application logic. An agent can use model decisions to choose among steps. Hybrid systems combine both.</p>
+<p><strong>12. What is human-in-the-loop?</strong>  </p>
+<p>A person reviews or approves a proposed action before the application executes it.</p>
+<p><strong>13. What is prompt injection?</strong>  </p>
+<p>Malicious or untrusted content attempts to alter the model&#x27;s behavior by presenting instructions inside user input or retrieved data.</p>
+<p><strong>14. What is MCP?</strong>  </p>
+<p>An open protocol for exposing and consuming tools, resources and prompts between AI applications and external services.</p>
+<p><strong>15. Does MCP enforce business authorization?</strong>  </p>
+<p>No. MCP can support transport authorization, but application and target systems must enforce business permissions and resource access.</p>
+<p><strong>16. What is Spring AI?</strong>  </p>
+<p>A Spring-oriented framework for integrating models, vector stores, tools, advisors, MCP and observability into Spring applications.</p>
+<p><strong>17. What is LangChain4j?</strong>  </p>
+<p>A Java library offering model abstractions, AI Services, tools, memory, RAG, guardrails and agent patterns.</p>
+<p><strong>18. Spring AI versus LangChain4j?</strong>  </p>
+<p>Spring AI aligns closely with Spring&#x27;s application abstractions. LangChain4j offers Java-first building blocks and AI Services. Compare versions and use cases.</p>
+<p><strong>19. Why is model output untrusted?</strong>  </p>
+<p>It is probabilistic and can be malformed, incorrect, manipulated or unauthorized.</p>
+<p><strong>20. How do you secure an agent?</strong>  </p>
+<p>Least-privilege tools, server-side authorization, schema validation, bounded execution, approvals, tenant isolation, auditing and verification.</p>
+<p><strong>21. What is hallucination?</strong>  </p>
+<p>Generated content that is unsupported or false but presented as if it were true.</p>
+<p><strong>22. What is reranking?</strong>  </p>
+<p>A second-stage relevance scoring process that reorders retrieved candidates.</p>
+<p><strong>23. Why use structured output?</strong>  </p>
+<p>It makes output easier to parse and validate, though schema-valid output still needs business validation.</p>
+<p><strong>24. Why is approval bound to exact arguments?</strong>  </p>
+<p>So a user approves the specific action they reviewed, not a modified action.</p>
+<p><strong>25. Why is verification separate from execution?</strong>  </p>
+<p>A tool may return success without proving the desired final state exists.</p>
+<p><strong>26. What is idempotency?</strong>  </p>
+<p>Repeating the same operation produces no additional unintended effect, often through a stable request key or deduplication rule.</p>
+<p><strong>27. What is agent observability?</strong>  </p>
+<p>Tracing model calls, tool calls, decisions, latency, token use, approvals, errors and outcomes.</p>
+<p><strong>28. How do you evaluate an AI agent?</strong>  </p>
+<p>Use representative tasks and measure intent, tool choice, arguments, completion, safety, grounding, latency and cost.</p>
+<p><strong>29. Why not give an agent unrestricted SQL or shell access?</strong>  </p>
+<p>It creates excessive agency and makes mistakes or prompt injection much more damaging.</p>
+<p><strong>30. What is the core CRAFT principle?</strong>  </p>
+<p>The LLM proposes; the Java application validates, authorizes, executes and verifies.</p>
+<h2>12.5 Practical engineering checklists</h2>
+<h3>Before building an AI feature</h3>
+<ul>
+<li>[ ] Define the user problem and measurable success criteria.</li>
+<li>[ ] Decide whether deterministic code is enough.</li>
+<li>[ ] Select model/provider based on evaluation.</li>
+<li>[ ] Define data classification and provider policy.</li>
+<li>[ ] Define timeout, token and cost budgets.</li>
+<li>[ ] Create representative test cases.</li>
+</ul>
+<h3>Before exposing a tool</h3>
+<ul>
+<li>[ ] Tool has one narrow responsibility.</li>
+<li>[ ] Input schema is explicit and strict.</li>
+<li>[ ] Arguments are validated in Java.</li>
+<li>[ ] Identity comes from trusted authentication.</li>
+<li>[ ] Authorization is enforced in the domain service.</li>
+<li>[ ] Tenant and resource scope are enforced.</li>
+<li>[ ] Risk and approval requirements are defined.</li>
+<li>[ ] Timeout, rate and execution budgets exist.</li>
+<li>[ ] Result is verified and audited.</li>
+</ul>
+<h3>Before releasing RAG</h3>
+<ul>
+<li>[ ] Sources are authoritative and current.</li>
+<li>[ ] Chunking preserves meaning.</li>
+<li>[ ] Metadata and source identifiers are stored.</li>
+<li>[ ] Tenant and document ACL filters apply before model context.</li>
+<li>[ ] Deleted/updated source documents refresh the index.</li>
+<li>[ ] Retrieval and answer evaluation sets exist.</li>
+<li>[ ] Citations are checked.</li>
+<li>[ ] Sensitive data is not leaked into logs.</li>
+</ul>
+<h3>Before releasing an agent</h3>
+<ul>
+<li>[ ] Maximum steps and total deadline are enforced.</li>
+<li>[ ] Tool calls are schema-validated before approval.</li>
+<li>[ ] Approval binds to exact invocation and arguments.</li>
+<li>[ ] Duplicate mutations are prevented.</li>
+<li>[ ] Cancellation and partial failure are handled.</li>
+<li>[ ] State can be recovered or safely terminated.</li>
+<li>[ ] Final result includes evidence and limitations.</li>
+<li>[ ] Adversarial and unauthorized cases are tested.</li>
+</ul>
+<h3>CRAFT-specific review checklist</h3>
+<ul>
+<li>[ ] Confirm actual supported tool list from the current registry.</li>
+<li>[ ] Confirm provider/model compatibility for tool calling.</li>
+<li>[ ] Confirm schema validation precedes approval.</li>
+<li>[ ] Confirm workspace authorization for every filesystem operation.</li>
+<li>[ ] Confirm command fingerprints and budgets.</li>
+<li>[ ] Confirm deadline and provider timeout interaction.</li>
+<li>[ ] Confirm Windows and POSIX security behavior separately.</li>
+<li>[ ] Test ZIP on a clean machine without system Java.</li>
+<li>[ ] Verify platform packages natively before claiming support.</li>
+<li>[ ] Keep known limitations visible in release notes.</li>
+</ul></article>
+<article id="chapter-13" class="chapter"><div class="chapter-meta">CHAPTER 13</div><h1>13. Glossary</h1>
+<div class="table-wrap"><table>
+<tr><th>Term</th><th>Simple meaning</th></tr>
+<tr><td>AI</td><td>Computer systems performing tasks associated with intelligence</td></tr>
+<tr><td>ML</td><td>Learning patterns from data</td></tr>
+<tr><td>Deep Learning</td><td>ML using multi-layer neural networks</td></tr>
+<tr><td>Generative AI</td><td>Models that generate content</td></tr>
+<tr><td>LLM</td><td>Large Language Model</td></tr>
+<tr><td>Token</td><td>Unit of text processed by a model</td></tr>
+<tr><td>Tokenizer</td><td>Converts text into token IDs</td></tr>
+<tr><td>Context window</td><td>Token capacity of one model request</td></tr>
+<tr><td>Inference</td><td>Running a trained model</td></tr>
+<tr><td>Transformer</td><td>Neural architecture based on attention</td></tr>
+<tr><td>Attention</td><td>Mechanism for relating information across tokens</td></tr>
+<tr><td>Parameter</td><td>Learned numeric value in a model</td></tr>
+<tr><td>Embedding</td><td>Vector representation of content</td></tr>
+<tr><td>Vector database/store</td><td>System for storing and searching vectors</td></tr>
+<tr><td>Similarity search</td><td>Finding vectors close to a query vector</td></tr>
+<tr><td>RAG</td><td>Retrieval-Augmented Generation</td></tr>
+<tr><td>Chunk</td><td>Smaller segment of a document</td></tr>
+<tr><td>Reranking</td><td>Reordering retrieved results by relevance</td></tr>
+<tr><td>Prompt</td><td>Instructions and context sent to a model</td></tr>
+<tr><td>System instruction</td><td>High-priority application behavior instruction</td></tr>
+<tr><td>Few-shot prompting</td><td>Giving examples in a prompt</td></tr>
+<tr><td>Structured output</td><td>Response constrained to a schema or typed structure</td></tr>
+<tr><td>Tool calling</td><td>Model requests an application function</td></tr>
+<tr><td>Tool registry</td><td>Catalog of available application capabilities</td></tr>
+<tr><td>Guardrail</td><td>Control that restricts unsafe or invalid behavior</td></tr>
+<tr><td>Hallucination</td><td>Unsupported or false generated content</td></tr>
+<tr><td>Prompt injection</td><td>Untrusted content tries to change model instructions</td></tr>
+<tr><td>Chat history</td><td>Record of conversation messages</td></tr>
+<tr><td>Memory</td><td>Selected context supplied to future model calls</td></tr>
+<tr><td>Agent</td><td>Model-driven system that decides steps and uses tools</td></tr>
+<tr><td>Agentic workflow</td><td>Multi-step process with model-guided decisions</td></tr>
+<tr><td>Orchestrator</td><td>Component coordinating agents, tools or steps</td></tr>
+<tr><td>Supervisor agent</td><td>Agent that routes work to specialist agents</td></tr>
+<tr><td>Human-in-the-loop</td><td>Human review or approval in execution</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol</td></tr>
+<tr><td>MCP host</td><td>AI application using MCP</td></tr>
+<tr><td>MCP client</td><td>Host component communicating with MCP server</td></tr>
+<tr><td>MCP server</td><td>Service exposing tools, resources or prompts</td></tr>
+<tr><td>RBAC</td><td>Role-Based Access Control</td></tr>
+<tr><td>ABAC</td><td>Attribute-Based Access Control</td></tr>
+<tr><td>Tenant isolation</td><td>Separating each organization&#x27;s data and access</td></tr>
+<tr><td>Delegated identity</td><td>Acting with authority derived from an authenticated user</td></tr>
+<tr><td>Bounded context</td><td>Domain boundary with its own model and language</td></tr>
+<tr><td>Idempotency</td><td>Repeating an operation without duplicate unintended effects</td></tr>
+<tr><td>TOCTOU</td><td>Time-of-check to time-of-use race condition</td></tr>
+<tr><td>Circuit breaker</td><td>Stops repeated calls to a failing dependency</td></tr>
+<tr><td>Observability</td><td>Understanding system behavior from logs, metrics and traces</td></tr>
+<tr><td>Trace</td><td>Connected record of operations for one request</td></tr>
+<tr><td>Evaluation</td><td>Measuring model/application quality against test cases</td></tr>
+<tr><td>Groundedness</td><td>Whether an answer is supported by supplied evidence</td></tr>
+<tr><td>Fine-tuning</td><td>Additional model training to change behavior</td></tr>
+<tr><td>Model routing</td><td>Choosing a model based on task or policy</td></tr>
+<tr><td>Multimodal</td><td>Handling more than one data type, such as text and images</td></tr>
+<tr><td>Inference runtime</td><td>Software that runs a model</td></tr>
+<tr><td>ONNX</td><td>Open model format/runtime ecosystem for machine learning</td></tr>
+<tr><td>Quantization</td><td>Reducing numeric precision to lower model resource use</td></tr>
+<tr><td>Token budget</td><td>Maximum tokens allocated to a request or task</td></tr>
+<tr><td>Step budget</td><td>Maximum agent actions or iterations</td></tr>
+<tr><td>Approval grant</td><td>A scoped permission to execute one reviewed action</td></tr>
+</table></div></article>
+<article id="chapter-14" class="chapter"><div class="chapter-meta">CHAPTER 14</div><h1>14. Resource Library</h1>
+<p>Use this as a curated starting point. Documentation changes frequently; check version selectors, release notes and compatibility pages before using code in a project. Links are grouped by learning goal.</p>
+<h2>A. AI and machine-learning fundamentals</h2>
+<ol>
+<li><a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener">Google Machine Learning Crash Course ↗</a> — practical foundations, neural networks, embeddings and LLM introduction.</li>
+<li><a href="https://huggingface.co/learn/nlp-course" target="_blank" rel="noopener">Hugging Face NLP Course ↗</a> — tokenizers, Transformers, datasets and model ecosystem.</li>
+<li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need ↗</a> — original Transformer research paper. Read the abstract and architecture sections first.</li>
+<li><a href="https://web.stanford.edu/class/cs25/" target="_blank" rel="noopener">Stanford CS25: Transformers United ↗</a> — lectures and material about Transformer models.</li>
+<li><a href="https://www.deeplearning.ai/short-courses/" target="_blank" rel="noopener">DeepLearning.AI short courses ↗</a> — guided courses on LLMs, RAG and AI engineering.</li>
+</ol>
+<h2>B. LLM concepts and prompting</h2>
+<ol>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-engineering" target="_blank" rel="noopener">OpenAI Prompt Engineering Guide ↗</a> — prompt structure, roles, examples and evaluation advice.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/structured-outputs" target="_blank" rel="noopener">OpenAI Structured Outputs ↗</a> — schema-constrained outputs and function-calling distinction.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/embeddings" target="_blank" rel="noopener">OpenAI Embeddings Guide ↗</a> — embeddings and semantic search concepts.</li>
+<li><a href="https://huggingface.co/docs/tokenizers/index" target="_blank" rel="noopener">Hugging Face Tokenizers ↗</a> — tokenizer concepts and implementation.</li>
+<li><a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener">Google Gemini API documentation ↗</a> — model, prompt, tool and multimodal API references.</li>
+</ol>
+<h2>C. Spring AI</h2>
+<ol>
+<li><a href="https://docs.spring.io/spring-ai/reference/index.html" target="_blank" rel="noopener">Spring AI Reference ↗</a> — main documentation and supported integrations.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/concepts.html" target="_blank" rel="noopener">Spring AI Concepts ↗</a> — model, tool, MCP, memory and advisor concepts.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/api/chatclient.html" target="_blank" rel="noopener">Spring AI ChatClient ↗</a> — fluent chat API.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/advisors/index.html" target="_blank" rel="noopener">Spring AI Advisors ↗</a> — advisor chain and reusable behavior.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/api/tools.html" target="_blank" rel="noopener">Spring AI Tool Calling ↗</a> — exposing Java methods as tools.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html" target="_blank" rel="noopener">Spring AI RAG ↗</a> — retrieval patterns.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/api/vectordbs.html" target="_blank" rel="noopener">Spring AI Vector Stores ↗</a> — vector database integrations.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/mcp/index.html" target="_blank" rel="noopener">Spring AI MCP ↗</a> — MCP client/server support.</li>
+<li><a href="https://docs.spring.io/spring-ai/reference/observability/" target="_blank" rel="noopener">Spring AI Observability ↗</a> — Micrometer observations and metrics.</li>
+<li><a href="https://github.com/spring-projects/spring-ai" target="_blank" rel="noopener">Spring AI GitHub ↗</a> — source code, issues and releases.</li>
+</ol>
+<h2>D. LangChain4j</h2>
+<ol>
+<li><a href="https://docs.langchain4j.dev/intro/" target="_blank" rel="noopener">LangChain4j Introduction ↗</a> — framework overview.</li>
+<li><a href="https://docs.langchain4j.dev/get-started/" target="_blank" rel="noopener">LangChain4j Get Started ↗</a> — first AI Service and tool.</li>
+<li><a href="https://docs.langchain4j.dev/tutorials/ai-services/" target="_blank" rel="noopener">LangChain4j AI Services ↗</a> — typed Java interface abstraction.</li>
+<li><a href="https://docs.langchain4j.dev/tutorials/chat-memory/" target="_blank" rel="noopener">LangChain4j Chat Memory ↗</a> — memory versus history and persistence.</li>
+<li><a href="https://docs.langchain4j.dev/tutorials/rag/" target="_blank" rel="noopener">LangChain4j RAG ↗</a> — retrieval architecture.</li>
+<li><a href="https://docs.langchain4j.dev/tutorials/agents/" target="_blank" rel="noopener">LangChain4j Agents ↗</a> — agent patterns and orchestration.</li>
+<li><a href="https://docs.langchain4j.dev/when-to-use-what/" target="_blank" rel="noopener">When to Use What ↗</a> — choose low-level API, AI Services, RAG or agents.</li>
+<li><a href="https://github.com/langchain4j/langchain4j" target="_blank" rel="noopener">LangChain4j GitHub ↗</a> — source, examples, issues and releases.</li>
+</ol>
+<h2>E. MCP and integrations</h2>
+<ol>
+<li><a href="https://modelcontextprotocol.io/specification/" target="_blank" rel="noopener">Model Context Protocol Specification ↗</a> — protocol requirements.</li>
+<li><a href="https://modelcontextprotocol.io/docs/" target="_blank" rel="noopener">MCP Documentation ↗</a> — concepts, tutorials and implementation guidance.</li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization" target="_blank" rel="noopener">MCP Authorization ↗</a> — authorization requirements for supported HTTP transport.</li>
+<li><a href="https://modelcontextprotocol.io/docs/tutorials/security/" target="_blank" rel="noopener">MCP Security Best Practices ↗</a> — security implementation guidance.</li>
+<li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">PostgreSQL pgvector ↗</a> — vector similarity search in PostgreSQL.</li>
+<li><a href="https://docs.ollama.com/" target="_blank" rel="noopener">Ollama Documentation ↗</a> — local model runtime and API.</li>
+<li><a href="https://docs.ollama.com/capabilities/tool-calling" target="_blank" rel="noopener">Ollama Tool Calling ↗</a> — local model tool calling support.</li>
+</ol>
+<h2>F. Security, governance and responsible AI</h2>
+<ol>
+<li><a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP Top 10 for LLM Applications ↗</a> — prompt injection, sensitive information disclosure, excessive agency and related risks.</li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI Risk Management Framework ↗</a> — AI risk governance and management.</li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf" target="_blank" rel="noopener">NIST Generative AI Profile ↗</a> — GenAI-specific risk considerations.</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener">OAuth 2.0 Security Best Current Practice ↗</a> — OAuth security guidance.</li>
+<li><a href="https://docs.spring.io/spring-security/reference/" target="_blank" rel="noopener">Spring Security Reference ↗</a> — authentication and authorization in Spring applications.</li>
+</ol>
+<h2>G. Testing, observability and operations</h2>
+<ol>
+<li><a href="https://java.testcontainers.org/" target="_blank" rel="noopener">Testcontainers for Java ↗</a> — disposable real dependencies for integration tests.</li>
+<li><a href="https://junit.org/junit5/docs/current/user-guide/" target="_blank" rel="noopener">JUnit 5 User Guide ↗</a> — Java test framework.</li>
+<li><a href="https://docs.micrometer.io/" target="_blank" rel="noopener">Micrometer Documentation ↗</a> — metrics and observation concepts.</li>
+<li><a href="https://opentelemetry.io/docs/" target="_blank" rel="noopener">OpenTelemetry Documentation ↗</a> — traces, metrics and logs.</li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry GenAI Semantic Conventions ↗</a> — AI operation attributes and telemetry conventions.</li>
+<li><a href="https://docs.spring.io/spring-boot/reference/actuator/" target="_blank" rel="noopener">Spring Boot Actuator ↗</a> — application health and operational endpoints.</li>
+</ol>
+<h2>H. Books and research directions</h2>
+<ol>
+<li><a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/" target="_blank" rel="noopener">Designing Machine Learning Systems — Chip Huyen ↗</a> — production ML systems.</li>
+<li><a href="https://www.oreilly.com/library/view/ai-engineering/9781098166298/" target="_blank" rel="noopener">AI Engineering — Chip Huyen ↗</a> — building applications with foundation models.</li>
+<li><a href="https://arxiv.org/abs/2312.10997" target="_blank" rel="noopener">Retrieval-Augmented Generation for Large Language Models: A Survey ↗</a> — RAG research overview.</li>
+<li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: Synergizing Reasoning and Acting in Language Models ↗</a> — reasoning + action pattern.</li>
+<li><a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Toolformer ↗</a> — research on language models learning to use tools.</li>
+</ol>
+<h2>Suggested study order</h2>
+<ul>
+<li>Start with resources 1–5 for foundations.</li>
+<li>Read 6–10 while building prompts and model calls.</li>
+<li>Follow 11–20 for Spring AI.</li>
+<li>Follow 21–28 for LangChain4j.</li>
+<li>Read 29–35 before exposing external tools or RAG.</li>
+<li>Study 36–40 before any production or enterprise deployment.</li>
+<li>Use 41–46 for testing and operations.</li>
+<li>Read 47–51 when you want deeper engineering and research context.</li>
+</ul>
+<h2>Resource maintenance</h2>
+<p>This list is a curated snapshot prepared on 23 December 2026. Check official release notes and compatibility tables before selecting versions. Avoid copying dependency versions from old tutorials without checking the current framework documentation.</p></article>
+<footer><span>Edition 1.0 &middot; Java AI Engineering Handbook</span><span>Created &amp; Researched by <strong>Moksh Patel</strong></span></footer>
+</main>
+<aside class="toc-rail" data-nav-chrome>
+  <div class="toc-title">On this page</div>
+  <div class="toc-list" id="toc-list"></div>
+  <div class="toc-title">Package Files</div>
+  <div class="rail-links">
+    <a href="JAVA-AI-ENGINEERING-HANDBOOK.md">Master Markdown <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+    <a href="README.md">Package README <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+    <a href="resources.html">Resource Index <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+    <a href="handbook.pdf">Printable PDF <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+  </div>
+</aside>
+</div>
+<button type="button" class="top-btn" id="top-btn" data-nav-chrome aria-label="Back to top"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10L8 5.5 12.5 10"/></svg>Top</button>
+<script>
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{
+  const q=search.value.toLowerCase();
+  document.querySelectorAll('#nav a').forEach(a=>{a.style.display=a.dataset.title.includes(q)?'flex':'none'});
+  document.querySelectorAll('.nav-group').forEach(g=>{
+    const vis=[...g.querySelectorAll('a')].some(a=>a.style.display!=='none');
+    g.style.display=vis?'block':'none';
+  });
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==search&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault();search.focus();
+  }else if(e.key==='Escape'&&document.activeElement===search){
+    search.value='';search.dispatchEvent(new Event('input'));search.blur();
+  }
+});
+const themeBtn=document.getElementById('theme-toggle');
+try{
+  const savedTheme=localStorage.getItem('java-ai-theme');
+  if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
+}catch(e){}
+themeBtn?.addEventListener('click',()=>{
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const next=isDark?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('java-ai-theme',next);}catch(e){}
+});
+const asideEl=document.getElementById('sidebar');
+const navToggle=document.getElementById('nav-toggle');
+if(asideEl&&navToggle){
+  navToggle.addEventListener('click',e=>{
+    e.stopPropagation();
+    const open=asideEl.classList.toggle('nav-open');
+    navToggle.setAttribute('aria-expanded',open?'true':'false');
+  });
+  asideEl.querySelectorAll('a').forEach(link=>{
+    link.addEventListener('click',()=>{
+      asideEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    });
+  });
+  document.addEventListener('click',e=>{
+    if(!asideEl.contains(e.target)&&e.target!==navToggle){
+      asideEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    }
+  });
+}
+function downloadFile(name,content,type){
+  const blob=new Blob([content],{type});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function inlineText(node){
+  if(node.nodeType===3)return node.nodeValue;
+  if(node.nodeType!==1)return '';
+  const tag=node.tagName.toLowerCase();
+  if(tag==='br')return '\n';
+  if(tag==='code'){
+    const t=node.textContent;
+    return t.includes('`')?'`` '+t+' ``':'`'+t+'`';
+  }
+  if(tag==='strong'||tag==='b')return '**'+[...node.childNodes].map(inlineText).join('')+'**';
+  if(tag==='em'||tag==='i')return '*'+[...node.childNodes].map(inlineText).join('')+'*';
+  if(tag==='a'){
+    const label=[...node.childNodes].map(inlineText).join('').trim();
+    const href=node.getAttribute('href')||'';
+    return href?`[${label}](${href})`:label;
+  }
+  return [...node.childNodes].map(inlineText).join('');
+}
+function listToMd(listEl,ordered,indent=''){
+  const items=[...listEl.children].filter(el=>el.tagName&&el.tagName.toLowerCase()==='li');
+  return items.map((li,idx)=>{
+    const prefix=ordered?`${idx+1}. `:'- ';
+    const parts=[];
+    const nested=[];
+    li.childNodes.forEach(ch=>{
+      if(ch.nodeType===1&&(ch.tagName.toLowerCase()==='ul'||ch.tagName.toLowerCase()==='ol')){
+        nested.push(listToMd(ch,ch.tagName.toLowerCase()==='ol',indent+'  '));
+      }else{
+        parts.push(inlineText(ch));
+      }
+    });
+    const line=indent+prefix+parts.join('').replace(/\s+/g,' ').trim();
+    return nested.length?line+'\n'+nested.join('\n'):line;
+  }).join('\n');
+}
+function tableToMd(table){
+  const rows=[...table.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>inlineText(c).replace(/\s+/g,' ').trim().replace(/\|/g,'\\|')));
+  if(!rows.length)return '';
+  const cols=Math.max(...rows.map(r=>r.length));
+  const pad=r=>r.concat(Array(cols-r.length).fill(''));
+  const head=pad(rows[0]);
+  const sep=Array(cols).fill('---');
+  const body=rows.slice(1).map(pad);
+  return ['| '+head.join(' | ')+' |','| '+sep.join(' | ')+' |',...body.map(r=>'| '+r.join(' | ')+' |')].join('\n');
+}
+function blocksToMd(root){
+  const blocks=[];
+  [...root.children].forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    if(el.classList.contains('chapter-meta'))return;
+    if(tag==='article'){
+      const inner=blocksToMd(el);
+      if(inner)blocks.push(inner);
+    }else if(tag==='h1'||tag==='h2'||tag==='h3'||tag==='h4'){
+      const level='#'.repeat(Number(tag[1]));
+      blocks.push(level+' '+inlineText(el).trim());
+    }else if(tag==='p'){
+      const txt=inlineText(el).trim();
+      if(txt)blocks.push(txt);
+    }else if(tag==='blockquote'){
+      const qt=[...el.childNodes].map(inlineText).join('').trim();
+      if(qt)blocks.push('> '+qt.replace(/\n/g,'\n> '));
+    }else if(tag==='hr'){
+      blocks.push('---');
+    }else if(tag==='pre'){
+      if(el.classList.contains('mermaid')){
+        blocks.push('```mermaid\n'+el.textContent.trim()+'\n```');
+      }else{
+        blocks.push('```\n'+el.textContent.replace(/\n+$/,'')+'\n```');
+      }
+    }else if(tag==='ul'||tag==='ol'){
+      blocks.push(listToMd(el,tag==='ol'));
+    }else if(el.classList.contains('table-wrap')){
+      const t=el.querySelector('table');
+      if(t)blocks.push(tableToMd(t));
+    }else if(el.classList.contains('diagram')){
+      const m=el.querySelector('pre.mermaid');
+      if(m)blocks.push('```mermaid\n'+m.textContent.trim()+'\n```');
+    }else if(tag==='table'){
+      blocks.push(tableToMd(el));
+    }
+  });
+  return blocks.filter(Boolean).join('\n\n');
+}
+function exportMarkdown(){
+  const main=document.querySelector('main');
+  if(!main)return;
+  const md=blocksToMd(main)+'\n';
+  downloadFile('java-ai-engineering-handbook.md',md,'text/markdown;charset=utf-8');
+}
+function exportHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[data-export-actions],[data-nav-chrome]').forEach(el=>el.remove());
+  clone.querySelectorAll('aside.nav-open').forEach(el=>el.classList.remove('nav-open'));
+  clone.querySelectorAll('td[data-label]').forEach(el=>el.removeAttribute('data-label'));
+  clone.querySelectorAll('.code-wrap').forEach(w=>{
+    const pre=w.querySelector('pre');
+    if(pre)w.replaceWith(pre);
+  });
+  const html='<!doctype html>\n'+clone.outerHTML;
+  downloadFile('java-ai-engineering-handbook.html',html,'text/html;charset=utf-8');
+}
+function exportPdf(){
+  window.print();
+}
+document.querySelectorAll('pre:not(.mermaid)').forEach(pre=>{
+  if(pre.parentElement&&pre.parentElement.classList.contains('code-wrap'))return;
+  const wrap=document.createElement('div');
+  wrap.className='code-wrap';
+  pre.parentNode.insertBefore(wrap,pre);
+  wrap.appendChild(pre);
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='copy-btn';
+  btn.textContent='Copy';
+  btn.addEventListener('click',()=>{
+    navigator.clipboard?.writeText(pre.textContent).then(()=>{
+      btn.textContent='Copied';
+      setTimeout(()=>{btn.textContent='Copy'},1500);
+    });
+  });
+  wrap.appendChild(btn);
+});
+document.querySelectorAll('.table-wrap table').forEach(table=>{
+  const headers=[...table.querySelectorAll('tr:first-child th')].map(th=>th.textContent.trim());
+  if(!headers.length)return;
+  table.querySelectorAll('tr').forEach(tr=>{
+    if(tr.querySelector('th'))return;
+    [...tr.children].forEach((td,idx)=>{
+      if(headers[idx])td.setAttribute('data-label',headers[idx]);
+    });
+  });
+});
+const progressBar=document.getElementById('progress-bar');
+const topBtn=document.getElementById('top-btn');
+const navLinks=[...document.querySelectorAll('#nav a')];
+const chapters=[...document.querySelectorAll('main article.chapter')];
+const tocList=document.getElementById('toc-list');
+let lastActiveChapter='';
+function updateToc(chapterId){
+  if(!tocList||chapterId===lastActiveChapter)return;
+  lastActiveChapter=chapterId;
+  const ch=document.getElementById(chapterId);
+  if(!ch)return;
+  const headings=[...ch.querySelectorAll('h2')];
+  tocList.innerHTML='';
+  headings.forEach((h,i)=>{
+    if(!h.id)h.id=`${chapterId}-sec-${i+1}`;
+    const a=document.createElement('a');
+    a.href='#'+h.id;
+    a.textContent=h.textContent.trim();
+    tocList.appendChild(a);
+  });
+}
+function onScroll(){
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-window.innerHeight;
+  if(progressBar&&max>0)progressBar.style.width=Math.min(100,Math.max(0,(window.scrollY/max)*100))+'%';
+  if(topBtn)topBtn.classList.toggle('show',window.scrollY>480);
+  let currentId=chapters[0]?.id||'';
+  for(const ch of chapters){
+    if(ch.getBoundingClientRect().top<=140)currentId=ch.id;
+  }
+  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+currentId));
+  updateToc(currentId);
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+topBtn?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.getElementById('export-md')?.addEventListener('click',exportMarkdown);
+document.getElementById('export-html')?.addEventListener('click',exportHtml);
+document.getElementById('export-pdf')?.addEventListener('click',exportPdf);
+</script><script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,theme:window.matchMedia('(prefers-color-scheme:dark)').matches?"dark":"neutral",securityLevel:"strict"});}</script></body></html>

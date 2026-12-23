@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant U as User
+  participant A as Java app
+  participant L as LLM
+  participant T as Tool
+  U->>A: "Show my open leads"
+  A->>L: Request + allowed tool schemas
+  L-->>A: listLeads(owner=CURRENT_USER)
+  A->>A: Validate schema and identity
+  A->>T: Execute authorized query
+  T-->>A: Lead records
+  A->>L: Tool result
+  L-->>A: Explain result
+  A-->>U: Answer
