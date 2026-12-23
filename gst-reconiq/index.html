@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>GST ReconIQ: business and technical overview</title>
+<meta name="claude:search" content="GST ReconIQ business and technical overview: GSTR-2B vs purchase register reconciliation, workflows, HLD, LLD, 5-pass matching engine, Python/FastAPI/Streamlit stack, SOPs, MVP features, gaps, and glossary.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;--bg-subtle:#f8fafc;--bg-nav:rgba(255,255,255,.88);--card:#ffffff;--panel:#ffffff;
+  --text:#1e293b;--muted:#64748b;--line:#e2e8f0;--line-strong:#cbd5e1;
+  --accent:#1a73e8;--accbg:rgba(26,115,232,.09);--heading:#0f172a;--link:#1a73e8;
+  --hover:#f1f5f9;--inline-code:#f1f5f9;--head:#f8fafc;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --topbar-h:58px;color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--card:#0f172a;--panel:#0f172a;
+    --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+    --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+    --hover:#1e293b;--inline-code:#1e293b;--head:#111827;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--bg-subtle:#111827;--bg-nav:rgba(11,17,32,.88);--card:#0f172a;--panel:#0f172a;
+  --text:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--line-strong:#334155;
+  --accent:#60a5fa;--accbg:rgba(96,165,250,.12);--heading:#f8fafc;--link:#60a5fa;
+  --hover:#1e293b;--inline-code:#1e293b;--head:#111827;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 20px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.75 "Source Serif 4",Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+input,button,select,textarea{font-family:"Source Serif 4",Georgia,"Times New Roman",serif}
+.progress-bar{position:fixed;top:0;left:0;height:2.5px;width:0;background:var(--accent);z-index:60;transition:width .08s linear}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;height:var(--topbar-h);background:var(--bg-nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.home-link{color:var(--muted);text-decoration:none;font-weight:500;font-size:13px;padding:5px 9px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid var(--line);background:var(--bg-subtle);transition:color .15s,border-color .15s}
+.home-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-ico{width:13px;height:13px;flex-shrink:0;opacity:.78;transition:transform .15s,opacity .15s}
+.home-link:hover .nav-ico{transform:translateX(-2px);opacity:1}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--heading);font-weight:700;font-size:15px;letter-spacing:-.015em;white-space:nowrap}
+.ver-pill{font-size:11px;font-weight:600;color:var(--accent);background:var(--accbg);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+.search-box{position:relative;display:flex;align-items:center}
+#search{width:200px;padding:6px 28px 6px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--bg-subtle);color:var(--text);outline:none;transition:border-color .15s,width .15s,background .15s}
+#search:focus{border-color:var(--accent);background:var(--bg);width:240px}
+.search-kbd{position:absolute;right:8px;font:600 11px "IBM Plex Mono",monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;pointer-events:none;background:var(--bg)}
+.icon-btn,.export-btn{appearance:none;background:var(--bg-subtle);color:var(--text);border:1px solid var(--line);border-radius:7px;font:600 12.5px/1 "Source Serif 4",Georgia,serif;padding:7px 10px;height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.icon-btn:hover,.export-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accbg)}
+.export-group{display:inline-flex;align-items:center;gap:5px}
+.menu-btn{display:none}
+.docs-shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:272px minmax(0,1fr) 224px;gap:0;min-height:calc(100vh - var(--topbar-h))}
+.sidebar{position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));overflow-y:auto;border-right:1px solid var(--line);padding:22px 14px 32px 20px;background:var(--bg)}
+.nav-group-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 8px}
+.nav-links{display:flex;flex-direction:column;gap:2px}
+.nav-links a{display:flex;align-items:baseline;gap:8px;padding:6px 10px;text-decoration:none;color:var(--muted);border-left:2px solid transparent;border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.4;transition:color .12s,background .12s,border-color .12s}
+.nav-links a span{font:600 11.5px "IBM Plex Mono",monospace;color:var(--muted);flex-shrink:0}
+.nav-links a:hover{color:var(--heading);background:var(--hover)}
+.nav-links a.active{color:var(--accent);background:var(--accbg);border-left-color:var(--accent);font-weight:600}
+.nav-links a.active span{color:var(--accent)}
+main.docs-main{min-width:0;padding:clamp(24px,4vw,44px) clamp(20px,5vw,56px) 64px;max-width:940px;width:100%;margin:0 auto;overflow-wrap:break-word}
+.breadcrumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.breadcrumbs a{color:var(--muted);text-decoration:none}
+.breadcrumbs a:hover{color:var(--accent)}
+.doc-hero{padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.doc-hero h1{font-size:clamp(1.85rem,3.6vw,2.5rem);line-height:1.15;letter-spacing:-.025em;margin:0 0 10px;color:var(--heading)}
+.doc-lead{font-size:clamp(.98rem,1.6vw,1.08rem);color:var(--muted);margin:0 0 14px}
+.doc-meta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.meta-chip{font-size:12px;font-weight:500;color:var(--text);background:var(--bg-subtle);border:1px solid var(--line);border-radius:6px;padding:3px 10px}
+a{color:var(--link)}
+h2{font-size:clamp(1.2rem,2.4vw,1.45rem);margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--heading);scroll-margin-top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 18px)}
+h3{font-size:clamp(1.02rem,2vw,1.12rem);margin:24px 0 8px;color:var(--heading)}
+p{margin:.75rem 0}
+ul,ol{padding-left:1.35rem}
+li{margin:.35rem 0}
+code{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.875em;background:var(--inline-code);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+figure{margin:22px 0;padding:12px;background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;transition:border-color .15s}
+figure:hover{border-color:var(--accent)}
+figure img{display:block;width:100%;height:auto;border-radius:6px;background:#fff;cursor:zoom-in}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;font-style:italic}
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(11,17,32,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.lightbox.open{display:flex}
+.lightbox-inner{position:relative;max-width:94vw;max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.lightbox-inner img{max-width:92vw;max-height:80vh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:10px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.lightbox-cap{color:#e2e8f0;font-size:14px;text-align:center;font-style:italic;max-width:72ch}
+.lightbox-bar{display:flex;align-items:center;gap:8px}
+.lb-btn{appearance:none;background:rgba(255,255,255,.12);color:#f8fafc;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 12px;font:600 13px "Source Serif 4",Georgia,serif;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .15s}
+.lb-btn:hover{background:rgba(255,255,255,.22)}
+.t{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg)}
+th,td{text-align:left;vertical-align:top;padding:10px 13px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--head);font-weight:600;font-size:12.5px;color:var(--heading)}
+.toc-rail{position:sticky;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));align-self:start;height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));overflow-y:auto;padding:24px 18px 32px 12px;font-size:12.5px}
+.toc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.toc-list{display:flex;flex-direction:column;gap:4px;border-left:1px solid var(--line);padding-left:10px;margin-bottom:24px}
+.toc-list a{color:var(--muted);text-decoration:none;line-height:1.4;padding:2px 0;transition:color .12s}
+.toc-list a:hover{color:var(--accent)}
+.rail-links{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+.rail-links a{color:var(--muted);text-decoration:none;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.rail-links a:hover{color:var(--accent)}
+footer{margin-top:44px;padding:24px 0 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.top-btn{position:fixed;right:20px;bottom:20px;z-index:35;appearance:none;background:var(--panel);color:var(--accent);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:8px 14px;font:600 12.5px "Source Serif 4",Georgia,serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:1239px){.docs-shell{grid-template-columns:256px minmax(0,1fr)}.toc-rail{display:none}}
+@media(max-width:900px){
+  .docs-shell{grid-template-columns:1fr}
+  .sidebar{display:none;position:fixed;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px));left:0;right:0;height:auto;max-height:70vh;z-index:44;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 16px 32px rgba(0,0,0,.18);padding:14px 16px 20px}
+  .sidebar.nav-open{display:block}
+  .menu-btn{display:inline-flex}
+  #search{width:130px}
+  #search:focus{width:160px}
+  .search-kbd{display:none}
+  .brand-text{display:none}
+}
+@media(max-width:640px){
+  .t{border:0;background:transparent;overflow:visible}
+  table,tbody,tr,td{display:block;width:100%;background:transparent}
+  tr:first-child{display:none}
+  tr{background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  td{border:0;border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:minmax(98px,38%) minmax(0,1fr);gap:8px;font-size:13.5px}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+}
+@media(max-width:460px){
+  .topbar{padding:0 12px;gap:6px}
+  #search{width:100px}
+  td{grid-template-columns:1fr;gap:2px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .progress-bar,.topbar,.sidebar,.toc-rail,.top-btn,[data-export-actions],[data-nav-chrome]{display:none!important}
+  .docs-shell{display:block}
+  main.docs-main{max-width:none;padding:0}
+  figure,tr{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:#111;text-decoration:underline}
+}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress-bar" data-nav-chrome></div>
+<header class="topbar" data-nav-chrome>
+  <div class="topbar-left">
+    <a class="home-link" href="../"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5L5.5 8 10 3.5"/></svg>Library</a>
+    <a class="brand" href="#"><span class="brand-text">GST ReconIQ</span></a>
+    <span class="ver-pill">v1.0</span>
+  </div>
+  <div class="topbar-right">
+    <div class="search-box">
+      <input id="search" type="search" placeholder="Filter sections..." aria-label="Filter sections">
+      <span class="search-kbd">/</span>
+    </div>
+    <button type="button" class="icon-btn" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle theme">&#9680;</button>
+    <div class="export-group" data-export-actions>
+      <button type="button" class="export-btn" id="export-md" title="Download as Markdown (.md)">MD</button>
+      <button type="button" class="export-btn" id="export-html" title="Download as HTML (.html)">HTML</button>
+      <button type="button" class="export-btn" id="export-pdf" title="Print or save as PDF">PDF</button>
+    </div>
+    <button type="button" class="icon-btn menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Sections <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+  </div>
+</header>
+<div class="docs-shell">
+<aside class="sidebar" id="sidebar" data-nav-chrome>
+  <div class="nav-group-title">Contents</div>
+  <nav class="nav-links" id="nav-drawer">
+    <a href="#s1" data-title="1. the project in one minute"><span>01</span>The project in one minute</a>
+    <a href="#s2" data-title="2. the business problem"><span>02</span>The business problem</a>
+    <a href="#s3" data-title="3. business requirements"><span>03</span>Business requirements</a>
+    <a href="#s4" data-title="4. main business workflow"><span>04</span>Main business workflow</a>
+    <a href="#s5" data-title="5. business architecture"><span>05</span>Business architecture</a>
+    <a href="#s6" data-title="6. high-level design (hld)"><span>06</span>High-level design (HLD)</a>
+    <a href="#s7" data-title="7. low-level design (lld)"><span>07</span>Low-level design (LLD)</a>
+    <a href="#s8" data-title="8. technical stack"><span>08</span>Technical stack</a>
+    <a href="#s9" data-title="9. standard operating procedures (sops)"><span>09</span>Standard operating procedures</a>
+    <a href="#s10" data-title="10. mvp features"><span>10</span>MVP features</a>
+    <a href="#s11" data-title="11. gaps and next steps"><span>11</span>Gaps and next steps</a>
+    <a href="#s12" data-title="12. plain-word glossary"><span>12</span>Plain-word glossary</a>
+  </nav>
+</aside>
+<main class="docs-main">
+  <div class="doc-hero">
+    <div class="breadcrumbs" data-nav-chrome><a href="../">Artifacts Library</a><span>/</span><span>GST ReconIQ Overview</span></div>
+    <h1>GST ReconIQ: business and technical overview</h1>
+    <p class="doc-lead">Dec 23, 2026 &middot; Dhaval Patel</p>
+    <div class="doc-meta-row">
+      <span class="meta-chip">Project Overview</span>
+      <span class="meta-chip">Python 3.12 &middot; FastAPI &middot; Streamlit &middot; PostgreSQL</span>
+      <span class="meta-chip">MVP Snapshot</span>
+    </div>
+  </div>
+
+<h2 id="s1">1. The project in one minute</h2>
+<p>GST ReconIQ checks a business&#8217;s purchase bills against the government&#8217;s GST record. It shows which tax credit looks safe, which is at risk, and which suppliers to chase.</p>
+<figure><img src="diagrams/01-at-a-glance.png" alt="Two lists go in, five sorted groups come out. Your purchase register, GSTR-2B from the GST portal, GST ReconIQ compares them, Matched, Differences, Only in books, Only in 2B, Possible copy, and a person decides."><figcaption>Figure 1: the whole product in one picture</figcaption></figure>
+<p>The software does the sorting; a person still makes every final decision.</p>
+<ul>
+<li><strong>Who it is for:</strong> an accountant handling GST for one or more client businesses.</li>
+<li><strong>Where it stands:</strong> a first working version (MVP), tried only on made-up test data. It is not ready for real tax decisions yet (section 11).</li>
+<li><strong>What this page describes:</strong> the code on 23 December 2026, including recent fixes that are not yet committed.</li>
+</ul>
+
+<h2 id="s2">2. The business problem</h2>
+<p>When a business buys something, it pays GST to the supplier and can later subtract that amount from the GST it owes. This is <strong>Input Tax Credit (ITC)</strong>. The credit is only safe if the supplier also reported the sale to the government.</p>
+<p><strong>Example:</strong> you buy goods for &#8377;1,00,000 plus &#8377;18,000 GST. If your supplier does not report that bill, your &#8377;18,000 credit is at risk.</p>
+<p>What goes wrong in practice:</p>
+<ul>
+<li>A supplier forgets to report a bill, or reports it late.</li>
+<li>An invoice number, amount or GSTIN is typed differently in the two places.</li>
+<li>The same bill is entered twice in the books.</li>
+<li>Nobody remembers which supplier was chased, or what they replied.</li>
+</ul>
+<figure><img src="diagrams/02-before-and-after.png" alt="The work moves from checking every row to checking the exceptions."><figcaption>Figure 2: before and after</figcaption></figure>
+<p>The chart below shows why this matters: on the project&#8217;s sample data, most rows need no attention at all.</p>
+<figure><img src="diagrams/03-sample-results-chart.png" alt="Only 110 of 527 sample results need a person to look. Blue bars are the exceptions that need review."><figcaption>Figure 3: synthetic sample data: 500 portal rows and 508 purchase rows, not real figures</figcaption></figure>
+<p>The time saved and money protected have not been measured with real users.</p>
+
+<h2 id="s3">3. Business requirements</h2>
+<p>The business needs to know, every month, which tax credit it can safely claim and why. These requirements are worked out from the code and project notes; there is no signed-off requirements document.</p>
+<h3>Who is involved</h3>
+<div class="t"><table>
+<tr><th>Who</th><th>What they want</th></tr>
+<tr><td>Accountant (the user)</td><td>Finish the monthly check quickly and be able to explain each decision</td></tr>
+<tr><td>Client business</td><td>Claim the full credit it is entitled to, and no more</td></tr>
+<tr><td>Supplier</td><td>A clear message saying which bill is missing or wrong</td></tr>
+<tr><td>Administrator</td><td>Keep financial data private and the system running</td></tr>
+</table></div>
+<h3>What the system must do</h3>
+<div class="t"><table>
+<tr><th>No.</th><th>The business needs to</th><th>In simple words</th></tr>
+<tr><td>BR-1</td><td>Manage several client businesses</td><td>Keep each client, and each month, separate</td></tr>
+<tr><td>BR-2</td><td>Take in both records</td><td>Accept GSTR-2B (JSON or Excel) and the purchase register (CSV or Excel)</td></tr>
+<tr><td>BR-3</td><td>Read messy data</td><td>Treat <code>INV/2025-26/0042</code> and <code>INV42</code> as the same bill</td></tr>
+<tr><td>BR-4</td><td>Match automatically</td><td>Pair bills and sort them into five clear groups</td></tr>
+<tr><td>BR-5</td><td>Keep a person in charge</td><td>Suggest an action, never decide it alone</td></tr>
+<tr><td>BR-6</td><td>Show the money</td><td>Tax in books, tax in 2B, safe to claim and at risk</td></tr>
+<tr><td>BR-7</td><td>Chase suppliers</td><td>Draft a WhatsApp or email message and remember what was sent</td></tr>
+<tr><td>BR-8</td><td>Close the month</td><td>Lock it so nothing changes by accident, with a history</td></tr>
+<tr><td>BR-9</td><td>Produce reports</td><td>Download Excel or CSV for filing and audit</td></tr>
+</table></div>
+<h3>How it must behave</h3>
+<div class="t"><table>
+<tr><th>No.</th><th>Rule</th><th>Why</th></tr>
+<tr><td>NR-1</td><td>Encrypt uploaded files and delete them after 7 days by default</td><td>Financial data is sensitive</td></tr>
+<tr><td>NR-2</td><td>Never write GSTINs, invoice numbers or amounts to logs</td><td>Logs are widely readable</td></tr>
+<tr><td>NR-3</td><td>Calculate money with exact decimals</td><td>No rounding drift</td></tr>
+<tr><td>NR-4</td><td>Check every GSTIN, including its check digit</td><td>A wrong GSTIN means the wrong supplier</td></tr>
+<tr><td>NR-5</td><td>Require a login, and slow down repeated wrong passwords</td><td>Stop outsiders</td></tr>
+<tr><td>NR-6</td><td>Use only made-up data for tests</td><td>Protect real clients</td></tr>
+</table></div>
+<p>NR-3 and NR-4 are only partly met today (section 11).</p>
+
+<h2 id="s4">4. Main business workflow</h2>
+<p>The work repeats every month for every client: collect two records, let the software compare them, sort out the exceptions, then close the month.</p>
+<figure><img src="diagrams/04-monthly-workflow.png" alt="One month of work, with a loop for items still open."><figcaption>Figure 4: monthly reconciliation workflow</figcaption></figure>
+<p>The loop on the right is where most of the human effort goes: chasing suppliers until their bills appear.</p>
+
+<h2 id="s5">5. Business architecture</h2>
+<p>The product is six business capabilities, used by an accountant and protected by a common set of safeguards.</p>
+<figure><img src="diagrams/05-business-architecture.png" alt="Six business capabilities sit between the people and the safeguards."><figcaption>Figure 5: business architecture</figcaption></figure>
+<p>The tool has no live link to the GST portal: people download GSTR-2B and take final actions there themselves.</p>
+
+<h2 id="s6">6. High-level design (HLD)</h2>
+<p>The system is a web screen, an API that holds the rules, and a background worker that does the matching. They share one database.</p>
+<figure><img src="diagrams/06-high-level-design.png" alt="One API in the middle; a background worker does the matching."><figcaption>Figure 6: high-level design: the running parts</figcaption></figure>
+<div class="t"><table>
+<tr><th>Part</th><th>Its job, in simple words</th></tr>
+<tr><td>Web screens</td><td>What the accountant sees and clicks; it gets all data through the API</td></tr>
+<tr><td>API</td><td>Checks the login, applies the rules, reads files and saves data</td></tr>
+<tr><td>Worker</td><td>Does the matching in the background so the screen does not freeze</td></tr>
+<tr><td>Job queue</td><td>The waiting line of matching jobs</td></tr>
+<tr><td>Database</td><td>Clients, months, invoices, results and follow-ups</td></tr>
+<tr><td>File store</td><td>The uploaded files, encrypted</td></tr>
+<tr><td>Scheduler</td><td>Deletes files once their keep-until date passes</td></tr>
+</table></div>
+<p><strong>Two setups exist.</strong> The developer setup adds a test mailbox (Mailpit) and a database viewer (Adminer). The live setup adds Nginx for HTTPS and refuses to start with weak or default secrets. A successful live deployment has not been confirmed.</p>
+
+<h2 id="s7">7. Low-level design (LLD)</h2>
+<p>This section shows how the code is arranged, what is stored, and what happens step by step.</p>
+<h3>7.1 How the code is arranged</h3>
+<div class="t"><table>
+<tr><th>Folder</th><th>What lives there</th></tr>
+<tr><td><code>app/main.py</code></td><td>Starts the API and connects the routes</td></tr>
+<tr><td><code>app/core/</code></td><td>Settings, database connection, login tokens, encryption, log masking</td></tr>
+<tr><td><code>app/api/routes/</code></td><td>The web addresses (endpoints) and most business rules</td></tr>
+<tr><td><code>app/services/</code></td><td>Matching, import, reports, email, file storage, clean-up, GSTIN check</td></tr>
+<tr><td><code>app/models/</code>, <code>app/schemas/</code></td><td>Database tables and request/response shapes</td></tr>
+<tr><td><code>app/workers/</code></td><td>Job queue, worker and scheduler</td></tr>
+<tr><td><code>importers/</code></td><td>Reads and cleans GSTR-2B and purchase files; needs no database</td></tr>
+<tr><td><code>ui/</code></td><td>The web screens and the code that calls the API</td></tr>
+<tr><td><code>tests/</code>, <code>scripts/</code></td><td>Automated tests, sample-data generator, accuracy report</td></tr>
+</table></div>
+<h3>7.2 What is stored</h3>
+<figure><img src="diagrams/07-data-model.png" alt="Every invoice and result belongs to one client and one month."><figcaption>Figure 7: data model</figcaption></figure>
+<p>There is no user table: the one login comes from settings.</p>
+<h3>7.3 Upload and reconcile</h3>
+<figure><img src="diagrams/08-upload-and-reconcile.png" alt="Files are read at upload; matching runs later, in the background."><figcaption>Figure 8: upload and reconcile, step by step</figcaption></figure>
+<h3>7.4 How matching works</h3>
+<p>Before matching, data is cleaned: <code>INV/2025-26/0042</code> becomes <code>INV42</code>, <code>&#8377;1,23,456.78</code> becomes <code>123456.78</code>, and dates are put in one format. An invoice never pairs with a credit or debit note.</p>
+<figure><img src="diagrams/09-matching-engine.png" alt="Five passes, strictest first; a paired invoice is not matched again."><figcaption>Figure 9: matching engine</figcaption></figure>
+<div class="t"><table>
+<tr><th>Result group</th><th>Meaning</th><th>Suggested action</th></tr>
+<tr><td>Matched</td><td>Both records agree</td><td>Accept</td></tr>
+<tr><td>Matched with differences</td><td>Probably the same bill, but something differs</td><td>Accept only for a tiny amount or date gap; otherwise hold</td></tr>
+<tr><td>Only in books</td><td>You recorded it; the supplier has not reported it</td><td>Hold and follow up</td></tr>
+<tr><td>Only in GSTR-2B</td><td>The supplier reported it; you have not recorded it</td><td>Hold</td></tr>
+<tr><td>Possible duplicate</td><td>Entered twice in books</td><td>Review</td></tr>
+</table></div>
+<p>A &#8220;tiny&#8221; gap means under &#8377;100 and under 1%. A different GSTIN, invoice number or tax type is always held.</p>
+<p><strong>Tax credit figures:</strong> <em>safe to claim</em> is the tax on matched bills not rejected, plus bills a person accepted. <em>At risk</em> is the tax in your books minus safe to claim.</p>
+<p><strong>Re-running:</strong> notes and decisions are kept. If a supplier files a missing bill later, it is matched and marked for a fresh look.</p>
+<h3>7.5 Locking a month</h3>
+<figure><img src="diagrams/10-month-states.png" alt="A month is either open or locked."><figcaption>Figure 10: month states</figcaption></figure>
+<h3>7.6 Main API addresses</h3>
+<p>Every <code>/gst</code> address needs a login token.</p>
+<div class="t"><table>
+<tr><th>Area</th><th>Addresses</th></tr>
+<tr><td>Login and health</td><td><code>POST /auth/login</code>, <code>GET /health</code></td></tr>
+<tr><td>Clients and months</td><td><code>/gst/clients</code>, <code>/gst/clients/{id}/periods</code>, <code>/gst/periods/{id}</code></td></tr>
+<tr><td>Files</td><td><code>/gst/periods/{id}/uploads</code></td></tr>
+<tr><td>Matching</td><td><code>&hellip;/reconcile</code>, <code>&hellip;/results</code>, <code>&hellip;/summary</code>, <code>&hellip;/manual-match</code></td></tr>
+<tr><td>Decisions and locks</td><td><code>/gst/results/{id}/action</code>, <code>/gst/results/bulk-action</code>, <code>&hellip;/lock</code>, <code>&hellip;/unlock</code></td></tr>
+<tr><td>Suppliers</td><td><code>/gst/clients/{id}/vendors</code>, <code>&hellip;/vendor-risk</code>, <code>&hellip;/follow-up</code>, <code>&hellip;/message-draft</code></td></tr>
+<tr><td>Reports</td><td><code>&hellip;/export/excel</code>, <code>&hellip;/export/csv/{group}</code></td></tr>
+</table></div>
+<p><code>&hellip;</code> stands for <code>/gst/periods/{id}</code>.</p>
+<h3>7.7 Security details</h3>
+<ul>
+<li>Files are encrypted with Fernet, keys can be rotated, and each file gets a SHA-256 fingerprint.</li>
+<li>Uploads are limited to 20 MB and their content type is checked.</li>
+<li>One login, with a 12-hour token. Too many wrong passwords cause a 15-minute block.</li>
+<li>GSTINs are masked in logs.</li>
+<li>The live setup will not start with weak or default secrets.</li>
+</ul>
+
+<h2 id="s8">8. Technical stack</h2>
+<p>Everything is Python, packaged with Docker so it runs the same way on any machine.</p>
+<div class="t"><table>
+<tr><th>Layer</th><th>Tool</th><th>Why it is there</th></tr>
+<tr><td>Language</td><td>Python 3.12</td><td>One language for screens, API and matching</td></tr>
+<tr><td>Web screens</td><td>Streamlit</td><td>Builds data screens quickly</td></tr>
+<tr><td>API</td><td>FastAPI, Pydantic, Uvicorn</td><td>Serves requests and checks their shape</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16, SQLAlchemy 2, Alembic</td><td>Stores data; Alembic upgrades the tables</td></tr>
+<tr><td>Background jobs</td><td>Redis, RQ</td><td>Queues matching work</td></tr>
+<tr><td>Data handling</td><td>pandas, openpyxl, RapidFuzz</td><td>Reads spreadsheets and compares similar text</td></tr>
+<tr><td>Security</td><td>PyJWT, cryptography (Fernet)</td><td>Login tokens and file encryption</td></tr>
+<tr><td>Messaging</td><td>SMTP email, WhatsApp link</td><td>Supplier follow-ups</td></tr>
+<tr><td>Running it</td><td>Docker Compose, Nginx</td><td>Starts all parts; HTTPS when live</td></tr>
+<tr><td>Developer tools</td><td>pytest, Ruff, Mailpit, Adminer</td><td>Tests, style checks, test mail, database viewer</td></tr>
+</table></div>
+
+<h2 id="s9">9. Standard operating procedures (SOPs)</h2>
+<p>These seven routines follow from what the software does. They include workarounds for gaps that are still open, and are not yet an approved company policy.</p>
+<h3>SOP-1 Set up a new client (once)</h3>
+<ol>
+<li>Open <strong>Clients</strong> and add the business with its GSTIN.</li>
+<li>Add supplier contacts, one by one or from a CSV file.</li>
+<li>Done when the client appears on the dashboard.</li>
+</ol>
+<h3>SOP-2 Monthly reconciliation</h3>
+<ol>
+<li>Download GSTR-2B for the month from the GST portal.</li>
+<li>Export the purchase register from your accounting software.</li>
+<li>Open the <strong>Reconciliation</strong> wizard and choose the client and month.</li>
+<li>Upload each file <strong>once</strong>. Uploading again doubles the invoices.</li>
+<li>Compare the imported row count with your file. Skipped rows are not reported.</li>
+<li>Start matching and wait for the run to show done.</li>
+</ol>
+<h3>SOP-3 Review the results</h3>
+<figure><img src="diagrams/11-review-decisions.png" alt="What to do with each result."><figcaption>Figure 11: review decisions</figcaption></figure>
+<h3>SOP-4 Chase a supplier</h3>
+<ol>
+<li>Open <strong>Vendor Follow-ups</strong> and pick the supplier with the most tax at risk.</li>
+<li>Draft a WhatsApp or email message and check the amounts.</li>
+<li>Send it. An email goes out only if you tick <strong>Send this email now</strong>; WhatsApp you send yourself.</li>
+<li>Log it, then mark it <strong>Responded</strong> or <strong>Resolved</strong> later.</li>
+</ol>
+<h3>SOP-5 Close or reopen a month</h3>
+<ol>
+<li>Check that no item is left without a decision.</li>
+<li>Click <strong>Mark Reconciled</strong> to lock the month.</li>
+<li>To correct something, unlock it and write the reason.</li>
+</ol>
+<h3>SOP-6 Report and file</h3>
+<ol>
+<li>Download the Excel report, or a CSV for one group.</li>
+<li>Take the final action on the GST portal yourself.</li>
+<li>Keep the report with the month&#8217;s working papers.</li>
+</ol>
+<h3>SOP-7 Keep the data safe (administrator)</h3>
+<ol>
+<li>Set strong passwords and an encryption key before going live.</li>
+<li>Back up the database and the key; without the key the files cannot be read.</li>
+<li>Delete client data by hand when no longer needed. Parsed invoices are not auto-deleted.</li>
+</ol>
+
+<h2 id="s10">10. MVP features</h2>
+<p>The MVP (minimum viable product) is the smallest version that does the whole monthly job. All its steps exist; four need more work before real use.</p>
+<div class="t"><table>
+<tr><th>No.</th><th>Feature</th><th>What it gives the user</th><th>Status</th></tr>
+<tr><td>M1</td><td>Login</td><td>Only the accountant gets in</td><td>Built</td></tr>
+<tr><td>M2</td><td>Clients and months</td><td>Work kept organised</td><td>Built</td></tr>
+<tr><td>M3</td><td>Upload both records</td><td>No retyping</td><td>Partly built</td></tr>
+<tr><td>M4</td><td>Read and clean data</td><td>Messy files become comparable</td><td>Partly built</td></tr>
+<tr><td>M5</td><td>Five-pass matching</td><td>Hours of comparing done automatically</td><td>Built</td></tr>
+<tr><td>M6</td><td>Review and manual match</td><td>A person keeps control</td><td>Built</td></tr>
+<tr><td>M7</td><td>Tax credit summary</td><td>Safe and at-risk money at a glance</td><td>Partly built</td></tr>
+<tr><td>M8</td><td>Month lock</td><td>Closed work stays closed</td><td>Built</td></tr>
+<tr><td>M9</td><td>Excel and CSV reports</td><td>Evidence for filing and audit</td><td>Built</td></tr>
+<tr><td>M10</td><td>Supplier follow-up</td><td>Chase missing bills and keep a record</td><td>Built</td></tr>
+<tr><td>M11</td><td>Data protection</td><td>Encrypted files, masked logs, auto-delete</td><td>Partly built</td></tr>
+<tr><td>P1</td><td>Users and roles (after MVP)</td><td>Several staff with different rights</td><td>Not built</td></tr>
+<tr><td>P2</td><td>Accounting software link (after MVP)</td><td>No manual export</td><td>Not built</td></tr>
+<tr><td>P3</td><td>GST portal and IMS link (after MVP)</td><td>No manual download or re-entry</td><td>Not built</td></tr>
+</table></div>
+
+<h2 id="s11">11. Gaps and next steps</h2>
+<p>Do not rely on the tool for real filing yet: some cases can overstate the credit that looks safe.</p>
+<div class="t"><table>
+<tr><th>Gap today</th><th>Why it matters</th></tr>
+<tr><td>Bills marked &#8220;ITC not available&#8221; still count as safe</td><td>Credit may be overclaimed</td></tr>
+<tr><td>Uploading a file again adds its invoices twice</td><td>Totals become wrong</td></tr>
+<tr><td>Rows that fail to import are not reported</td><td>Bills can go missing unnoticed</td></tr>
+<tr><td>GSTINs in uploaded files are not checked</td><td>Bad data enters matching</td></tr>
+<tr><td>Not tested with real GST portal files; the date field name is unconfirmed</td><td>Real files may import nothing</td></tr>
+<tr><td>Column choices made on screen are not sent to the server</td><td>The user&#8217;s choice is ignored</td></tr>
+<tr><td>The IMS page suggests Reject for possible duplicates</td><td>A genuine bill could be rejected</td></tr>
+<tr><td>Deleting a client or month leaves its encrypted files</td><td>Data is kept longer than intended</td></tr>
+<tr><td>Parsed invoices and messages are never auto-deleted</td><td>Same privacy concern</td></tr>
+<tr><td>Exports do not neutralise spreadsheet formulas</td><td>A hostile name could run in Excel</td></tr>
+<tr><td>One login, no users or roles</td><td>No record of who did what</td></tr>
+<tr><td>Starting on the default SQLite database fails</td><td>Setup needs PostgreSQL</td></tr>
+<tr><td>Sample data gives books-only bills zero tax</td><td>The demo cannot show that money at risk</td></tr>
+</table></div>
+<figure><img src="diagrams/12-roadmap.png" alt="Fix the numbers first, then harden, then grow."><figcaption>Figure 12: suggested order of work, no dates set</figcaption></figure>
+<p>The full technical list, with line references, is in <code>docs/REVERSE_ENGINEERING_REPORT.md</code> in the project.</p>
+
+<h2 id="s12">12. Plain-word glossary</h2>
+<div class="t"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>GST</td><td>Goods and Services Tax, India&#8217;s sales tax</td></tr>
+<tr><td>GSTIN</td><td>A business&#8217;s 15-character GST number</td></tr>
+<tr><td>IGST, CGST, SGST</td><td>The tax parts: between states, central, and state</td></tr>
+<tr><td>ITC</td><td>Input Tax Credit: GST paid on purchases that you can subtract</td></tr>
+<tr><td>Purchase register</td><td>Your own list of purchases</td></tr>
+<tr><td>GSTR-2B</td><td>The portal&#8217;s monthly list of what suppliers reported selling to you</td></tr>
+<tr><td>IMS</td><td>Invoice Management System: the portal screen to accept or reject bills</td></tr>
+<tr><td>Reconciliation</td><td>Checking that two records agree</td></tr>
+<tr><td>Credit note</td><td>A document that reduces an earlier bill</td></tr>
+<tr><td>HLD / LLD</td><td>High-level design (the big picture) / low-level design (the detail)</td></tr>
+<tr><td>API</td><td>The doorway other programs use to talk to the system</td></tr>
+<tr><td>Worker and queue</td><td>A background helper and its waiting line of jobs</td></tr>
+<tr><td>Encryption</td><td>Scrambling data so only the key holder can read it</td></tr>
+</table></div>
+
+<footer><span>GST ReconIQ: business and technical overview</span><span>Crafted by <strong>Moksh Patel</strong></span></footer>
+</main>
+<aside class="toc-rail" data-nav-chrome>
+  <div class="toc-title">On this page</div>
+  <div class="toc-list" id="toc-list"></div>
+  <div class="toc-title">Package Files</div>
+  <div class="rail-links">
+    <a href="GST_ReconIQ_overview.md">Source Markdown <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+    <a href="GST_ReconIQ_overview.html">Standalone HTML <svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5l5-5M6.5 5.5h4v4"/></svg></a>
+  </div>
+</aside>
+</div>
+<button type="button" class="top-btn" id="top-btn" data-nav-chrome aria-label="Back to top"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10L8 5.5 12.5 10"/></svg>Top</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Diagram preview" data-nav-chrome>
+  <div class="lightbox-inner">
+    <img id="lb-img" src="" alt="">
+    <div class="lightbox-cap" id="lb-cap"></div>
+    <div class="lightbox-bar">
+      <button type="button" class="lb-btn" id="lb-prev" aria-label="Previous diagram">&lsaquo; Prev</button>
+      <button type="button" class="lb-btn" id="lb-next" aria-label="Next diagram">Next &rsaquo;</button>
+      <button type="button" class="lb-btn" id="lb-close" aria-label="Close preview">Close &times;</button>
+    </div>
+  </div>
+</div>
+<script>
+const themeBtn=document.getElementById('theme-toggle');
+try{
+  const savedTheme=localStorage.getItem('gst-reconiq-theme');
+  if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme);
+}catch(e){}
+themeBtn?.addEventListener('click',()=>{
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark'||(!document.documentElement.getAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const next=isDark?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('gst-reconiq-theme',next);}catch(e){}
+});
+const search=document.getElementById('search');
+search?.addEventListener('input',()=>{
+  const q=search.value.toLowerCase();
+  document.querySelectorAll('#nav-drawer a').forEach(a=>{a.style.display=a.dataset.title.includes(q)?'flex':'none';});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==search&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault();search?.focus();
+  }else if(e.key==='Escape'&&document.activeElement===search){
+    search.value='';search.dispatchEvent(new Event('input'));search.blur();
+  }
+});
+const sidebarEl=document.getElementById('sidebar');
+const navToggle=document.getElementById('nav-toggle');
+if(sidebarEl&&navToggle){
+  navToggle.addEventListener('click',e=>{
+    e.stopPropagation();
+    const open=sidebarEl.classList.toggle('nav-open');
+    navToggle.setAttribute('aria-expanded',open?'true':'false');
+  });
+  sidebarEl.querySelectorAll('a').forEach(link=>{
+    link.addEventListener('click',()=>{
+      sidebarEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    });
+  });
+  document.addEventListener('click',e=>{
+    if(!sidebarEl.contains(e.target)&&!navToggle.contains(e.target)){
+      sidebarEl.classList.remove('nav-open');
+      navToggle.setAttribute('aria-expanded','false');
+    }
+  });
+}
+const tocList=document.getElementById('toc-list');
+const h2s=[...document.querySelectorAll('main h2[id]')];
+const sideLinks=[...document.querySelectorAll('#nav-drawer a')];
+if(tocList){
+  h2s.forEach(h=>{
+    const a=document.createElement('a');
+    a.href='#'+h.id;a.textContent=h.textContent.trim();
+    tocList.appendChild(a);
+  });
+}
+const progressBar=document.getElementById('progress-bar');
+const topBtn=document.getElementById('top-btn');
+function onScroll(){
+  const doc=document.documentElement;
+  const max=doc.scrollHeight-window.innerHeight;
+  if(progressBar&&max>0)progressBar.style.width=Math.min(100,Math.max(0,(window.scrollY/max)*100))+'%';
+  if(topBtn)topBtn.classList.toggle('show',window.scrollY>360);
+  let cur=h2s[0]?.id||'';
+  for(const h of h2s){if(h.getBoundingClientRect().top<=140)cur=h.id;}
+  sideLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+topBtn?.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+document.querySelectorAll('table').forEach(table=>{
+  const headers=[...table.querySelectorAll('tr:first-child th')].map(th=>th.textContent.trim());
+  if(!headers.length)return;
+  table.querySelectorAll('tr').forEach(tr=>{
+    if(tr.querySelector('th'))return;
+    [...tr.children].forEach((td,idx)=>{
+      if(headers[idx])td.setAttribute('data-label',headers[idx]);
+    });
+  });
+});
+function downloadFile(filename,content,mimeType){
+  const blob=new Blob([content],{type:mimeType});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function inlineText(node){
+  if(node.nodeType===3)return node.data.replace(/\s+/g,' ');
+  if(node.nodeType!==1)return '';
+  const tag=node.tagName.toLowerCase();
+  if(tag==='code')return '`'+node.textContent+'`';
+  const inner=[...node.childNodes].map(inlineText).join('');
+  if(tag==='a')return '['+inner.trim()+']('+(node.getAttribute('href')||'')+')';
+  if(tag==='strong'||tag==='b')return inner.trim()?'**'+inner.trim()+'**':'';
+  if(tag==='em'||tag==='i')return inner.trim()?'*'+inner.trim()+'*':'';
+  return inner;
+}
+function tableToMd(table){
+  const rows=[...table.querySelectorAll('tr')];
+  if(!rows.length)return '';
+  const out=[];
+  rows.forEach((tr,idx)=>{
+    const cells=[...tr.children].map(c=>inlineText(c).replace(/\s+/g,' ').trim().replace(/\|/g,'\\|'));
+    out.push('| '+cells.join(' | ')+' |');
+    if(idx===0)out.push('| '+cells.map(()=>'---').join(' | ')+' |');
+  });
+  return out.join('\n');
+}
+function listToMd(listEl,ordered){
+  return [...listEl.children].filter(li=>li.tagName.toLowerCase()==='li').map((li,idx)=>{
+    const prefix=ordered?`${idx+1}. `:'- ';
+    return prefix+inlineText(li).replace(/\s+/g,' ').trim();
+  }).join('\n');
+}
+function exportMarkdown(){
+  const main=document.querySelector('main');
+  if(!main)return;
+  const blocks=[];
+  const h1=main.querySelector('.doc-hero h1');
+  const lead=main.querySelector('.doc-hero .doc-lead');
+  if(h1)blocks.push('# '+inlineText(h1).trim());
+  if(lead)blocks.push(inlineText(lead).trim());
+  [...main.children].forEach(el=>{
+    const tag=el.tagName.toLowerCase();
+    if(tag==='h2')blocks.push('## '+inlineText(el).trim());
+    else if(tag==='h3')blocks.push('### '+inlineText(el).trim());
+    else if(tag==='p'&&el.textContent.trim())blocks.push(inlineText(el).trim());
+    else if(tag==='ul'||tag==='ol')blocks.push(listToMd(el,tag==='ol'));
+    else if(tag==='figure'){
+      const img=el.querySelector('img');
+      const cap=el.querySelector('figcaption');
+      if(img)blocks.push(`![${img.getAttribute('alt')||''}](${img.getAttribute('src')||''})`);
+      if(cap)blocks.push('*'+cap.textContent.trim()+'*');
+    }else if(el.classList.contains('t')&&el.querySelector('table')){
+      blocks.push(tableToMd(el.querySelector('table')));
+    }
+  });
+  downloadFile('gst-reconiq-overview.md',blocks.join('\n\n')+'\n','text/markdown;charset=utf-8');
+}
+function exportHtml(){
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[data-export-actions],[data-nav-chrome]').forEach(el=>el.remove());
+  clone.querySelectorAll('.nav-open').forEach(el=>el.classList.remove('nav-open'));
+  clone.querySelectorAll('td[data-label]').forEach(td=>td.removeAttribute('data-label'));
+  downloadFile('gst-reconiq-overview.html','<!doctype html>\n'+clone.outerHTML,'text/html;charset=utf-8');
+}
+document.getElementById('export-md')?.addEventListener('click',exportMarkdown);
+document.getElementById('export-html')?.addEventListener('click',exportHtml);
+document.getElementById('export-pdf')?.addEventListener('click',()=>window.print());
+const figs=[...document.querySelectorAll('figure')];
+const lb=document.getElementById('lightbox');
+const lbImg=document.getElementById('lb-img');
+const lbCap=document.getElementById('lb-cap');
+let lbIdx=-1;
+function openLb(idx){
+  if(!lb||!figs.length)return;
+  lbIdx=(idx+figs.length)%figs.length;
+  const img=figs[lbIdx].querySelector('img');
+  const cap=figs[lbIdx].querySelector('figcaption');
+  if(img&&lbImg){lbImg.src=img.src;lbImg.alt=img.alt||'';}
+  if(lbCap)lbCap.textContent=cap?cap.textContent:'';
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLb(){
+  lb?.classList.remove('open');
+  document.body.style.overflow='';
+}
+figs.forEach((f,idx)=>{
+  f.querySelector('img')?.addEventListener('click',()=>openLb(idx));
+});
+document.getElementById('lb-prev')?.addEventListener('click',e=>{e.stopPropagation();openLb(lbIdx-1);});
+document.getElementById('lb-next')?.addEventListener('click',e=>{e.stopPropagation();openLb(lbIdx+1);});
+document.getElementById('lb-close')?.addEventListener('click',closeLb);
+lb?.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+document.addEventListener('keydown',e=>{
+  if(!lb?.classList.contains('open'))return;
+  if(e.key==='Escape')closeLb();
+  else if(e.key==='ArrowLeft')openLb(lbIdx-1);
+  else if(e.key==='ArrowRight')openLb(lbIdx+1);
+});
+</script>
+</body>
+</html>
